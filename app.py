@@ -2444,7 +2444,7 @@ GLOBE_TEMPLATES = {"globe.html": """{% extends "base.html" %}
     return;
   }
 
-  var data = null, simElapsed = 0, speed = 1, selectedName = null, sats = [];
+  var data = null, simElapsed = 0, lastSnapMs = 0, speed = 1, selectedName = null, sats = [];
   var countries = [];
   var tierA = {}, tierB = {};
   var selCountries = [];
@@ -2896,7 +2896,11 @@ GLOBE_TEMPLATES = {"globe.html": """{% extends "base.html" %}
         }
         data = d;
         mergeExtras();
-        simElapsed = 0;
+        // One continuous clock: move it by the change in snapshot time, so a refresh never jumps satellites.
+        var newSnapMs = Date.parse(d.fetched_at);
+        if (lastSnapMs) { simElapsed += (lastSnapMs - newSnapMs) / 1000; }
+        else { simElapsed = (Date.now() - newSnapMs) / 1000; }
+        lastSnapMs = newSnapMs;
         buildSatellites(d.satellites);
         renderList();
         updateInfo();
