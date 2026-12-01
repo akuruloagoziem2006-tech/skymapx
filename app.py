@@ -10488,7 +10488,50 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
   var earth = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), earthMat);
   earth.userData = { kind: "earth", name: "Earth", radius: KM };
   scene.add(earth);
-  var sunMesh = new THREE.Mesh(new THREE.SphereGeometry(0.35, 32, 24), new THREE.MeshBasicMaterial({ color: 0xffe27a }));
+  // Sun: granulated surface with sunspots, plus a bright core and two additive glow layers
+  function sunSurfaceTex() {
+    var c = document.createElement("canvas"); c.width = 1024; c.height = 512;
+    var g = c.getContext("2d");
+    var grad = g.createLinearGradient(0, 0, 0, 512);
+    grad.addColorStop(0, "#ffd77a"); grad.addColorStop(0.5, "#ffe9a8"); grad.addColorStop(1, "#ffd77a");
+    g.fillStyle = grad; g.fillRect(0, 0, 1024, 512);
+    var s0 = 4242;
+    function rnd() { s0 = (s0 * 16807) % 2147483647; return s0 / 2147483647; }
+    for (var i = 0; i < 2600; i++) {
+      var x = rnd() * 1024, y = rnd() * 512, r = 3 + rnd() * 14;
+      g.fillStyle = rnd() < 0.6 ? "rgba(255,250,215,0.22)" : "rgba(214,110,25,0.16)";
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    for (var k = 0; k < 7; k++) {
+      var sx = rnd() * 1024, sy = 170 + rnd() * 170, sr = 5 + rnd() * 7;
+      var sp = g.createRadialGradient(sx, sy, 0, sx, sy, sr * 2.2);
+      sp.addColorStop(0, "rgba(70,25,5,0.85)"); sp.addColorStop(0.55, "rgba(120,50,10,0.45)"); sp.addColorStop(1, "rgba(120,50,10,0)");
+      g.fillStyle = sp; g.beginPath(); g.arc(sx, sy, sr * 2.2, 0, Math.PI * 2); g.fill();
+    }
+    var t = new THREE.CanvasTexture(c);
+    t.wrapS = THREE.RepeatWrapping;
+    return t;
+  }
+  function glowTex(stops) {
+    var c = document.createElement("canvas"); c.width = 256; c.height = 256;
+    var g = c.getContext("2d");
+    var rg = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+    stops.forEach(function (st) { rg.addColorStop(st[0], st[1]); });
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    return new THREE.CanvasTexture(c);
+  }
+  var sunMesh = new THREE.Mesh(new THREE.SphereGeometry(0.35, 64, 48),
+    new THREE.MeshBasicMaterial({ map: sunSurfaceTex(), color: 0xffffff }));
+  var coronaInner = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTex([[0, "rgba(255,246,200,0.95)"], [0.35, "rgba(255,220,120,0.55)"], [0.6, "rgba(255,170,60,0.18)"], [1, "rgba(255,160,40,0)"]]),
+    blending: THREE.AdditiveBlending, depthTest: false, transparent: true }));
+  coronaInner.scale.set(1.3, 1.3, 1);
+  var coronaOuter = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTex([[0, "rgba(255,200,110,0.35)"], [0.3, "rgba(255,160,70,0.14)"], [0.7, "rgba(255,120,40,0.04)"], [1, "rgba(255,100,30,0)"]]),
+    blending: THREE.AdditiveBlending, depthTest: false, transparent: true }));
+  coronaOuter.scale.set(3.4, 3.4, 1);
+  sunMesh.add(coronaInner);
+  sunMesh.add(coronaOuter);
   sunMesh.userData = { kind: "sun", name: "Sun" };
   scene.add(sunMesh);
 
@@ -10854,6 +10897,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       u.label.position.set(m.position.x, m.position.y + 0.22, m.position.z);
     });
     if (sunV) sunMesh.position.copy(dirVec(sunV, 8));
+    sunMesh.rotation.y = 2 * Math.PI * simSec / (25 * 86400);
     sunLight.position.copy(sunMesh.position);
     // Camera follows the focused body, and orbits it when dragged
     var want = focusObj ? focusObj.position : origin;
