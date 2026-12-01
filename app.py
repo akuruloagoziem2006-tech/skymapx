@@ -1466,6 +1466,7 @@ main h2[id], details[id] { scroll-margin-top: 1rem; }
     <a href="/globe" {% if section == 'globe' %}aria-current="page"{% endif %}>Globe</a>
     <a href="/aurora" {% if section == 'aurora' %}aria-current="page"{% endif %}>Aurora</a>
     <a href="/planets" {% if section == 'planets' %}aria-current="page"{% endif %}>Planets</a>
+    <a href="/space" {% if section == 'space-now' %}aria-current="page"{% endif %}>Space now</a>
     <a href="/space-weather" {% if section == 'space' %}aria-current="page"{% endif %}>Space weather</a>
     {% if username %}<a href="/log" {% if section == 'log' %}aria-current="page"{% endif %}>My log</a><a href="/logout">Log out</a>{% else %}<a href="/login" {% if section == 'login' %}aria-current="page"{% endif %}>Log in</a>{% endif %}
     <button id="redlight" class="btn quiet" type="button">Red light: off</button>
@@ -10893,7 +10894,7 @@ def api_pages():
         ("/", "Home"), ("/listings", "Places"), ("/map", "Map"), ("/posts", "Sightings"),
         ("/calendar", "Calendar"), ("/globe", "Globe"), ("/aurora", "Aurora"), ("/planets", "Planets"),
         ("/planets/orbits", "Planet orbits"), ("/tracker", "Satellite tracker"),
-        ("/skyview?place=1", "Sky view"), ("/space-weather", "Space weather"),
+        ("/skyview?place=1", "Sky view"), ("/space", "Space now"), ("/space-weather", "Space weather"),
         ("/about", "About"), ("/privacy", "Privacy"), ("/places/1", "Place: Griffith Observatory"),
         ("/places/1/sky", "Sky chart"), ("/places/1/tonight", "What's up tonight"),
         ("/observe/1", "Observation calendar"), ("/planet/Jupiter?place=1", "Planet profile: Jupiter"),
