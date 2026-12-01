@@ -1,0 +1,12 @@
+name: IMO meteor calendar probe
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the IMO calendar page and its terms
+        run: |
+          curl -sL --max-time 60 -o imo.html -w "imo: %{http_code} %{size_download} bytes\n" "https://www.imo.net/resources/calendar/"
+          sed -e 's/<[^>]*>/ /g' imo.html | grep -iE "shower|peak|maximum|reuse|licen|copyright|terms" | head -n 25
