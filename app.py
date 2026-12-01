@@ -10466,6 +10466,9 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
   var satGroup = new THREE.Group(), planetGroup = new THREE.Group();
   var labelGroup = new THREE.Group(), orbitGroup = new THREE.Group();
   scene.add(satGroup); scene.add(planetGroup); scene.add(labelGroup); scene.add(orbitGroup);
+  var moonGroup = new THREE.Group(); scene.add(moonGroup);
+  var moonList = [], moonsBy = {}, moonsLoaded = false;
+  var PLANET_KM = { Earth: 6371, Mercury: 2440, Venus: 6052, Mars: 3390, Jupiter: 69911, Saturn: 58232, Uranus: 25362, Neptune: 24622 };
 
   // Stars
   (function () {
@@ -10600,6 +10603,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       planetGroup.remove(m); labelGroup.remove(m.userData.label);
     });
     planetList = next;
+    planetList.forEach(attachMoons);
     rebuildDock();
   }
 
@@ -10696,6 +10700,54 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
     satList.forEach(function (sp) { orbitGroup.add(orbitLine(sp.userData, 0x3d6a9a, 0.25)); });
   }
 
+  function prettyMoon(n) { return /^NAIF /.test(n) ? "Unnamed moon (" + n + ")" : n.charAt(0) + n.slice(1).toLowerCase(); }
+  function attachMoons(body) {
+    if (!moonsLoaded || body.userData.moonsDone) return;
+    body.userData.moonsDone = true;
+    var name = body.userData.name;
+    var list = moonsBy[name] || [];
+    var sr = (body === earth) ? 1 : body.userData.radius;
+    var pk = PLANET_KM[name] || 1;
+    list.forEach(function (m, i) {
+      var o = m.orbit;
+      var rr = sr * (2.6 + 1.2 * Math.log10(o.a_km / pk));
+      var size = name === "Earth" ? 0.03 : 0.014;
+      var dot = new THREE.Mesh(new THREE.SphereGeometry(size, 10, 8), new THREE.MeshBasicMaterial({ color: 0xc8c8c8 }));
+      dot.userData = { kind: "moon", name: prettyMoon(m.name), parent: name, body: body, rr: rr,
+        period: o.period_days, sign: o.retrograde ? -1 : 1, phase: i * 2.399, aKm: o.a_km, retro: o.retrograde };
+      moonGroup.add(dot);
+      moonList.push(dot);
+    });
+  }
+  function loadMoons() {
+    fetch("/api/moons", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        (d.planets || []).forEach(function (p) {
+          moonsBy[p.planet] = (p.moons || []).filter(function (m) { return m.orbit; });
+        });
+        moonsLoaded = true;
+        attachMoons(earth);
+        planetList.forEach(attachMoons);
+      })
+      .catch(function () {});
+  }
+  function showMoonRings(body) {
+    clearOrbits();
+    moonList.forEach(function (m) {
+      if (m.userData.body !== body) return;
+      var pts = [];
+      for (var k = 0; k <= 96; k++) {
+        var a = k / 96 * Math.PI * 2;
+        pts.push(new THREE.Vector3(m.userData.rr * Math.cos(a), 0, m.userData.rr * Math.sin(a)));
+      }
+      var ring = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),
+        new THREE.LineBasicMaterial({ color: 0x6f86a8, transparent: true, opacity: 0.35 }));
+      ring.position.copy(body.position);
+      orbitGroup.add(ring);
+    });
+  }
+
   function select(obj) {
     selected = obj; focusObj = obj;
     if (!obj) {
@@ -10706,8 +10758,10 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       return;
     }
     var k = obj.userData.kind;
-    view.dist = k === "satellite" ? 1.2 : (k === "planet" ? 0.7 : (k === "sun" ? 4 : 3.2));
+    view.dist = k === "satellite" ? 1.2 : (k === "planet" ? 0.7 : (k === "moon" ? 0.25 : (k === "sun" ? 4 : 3.2)));
     if (k === "satellite" && !orbitAll) showOrbit(obj);
+    else if (k === "planet" && !orbitAll) showMoonRings(obj);
+    else if (k === "moon" && !orbitAll) showMoonRings(obj.userData.body);
     else if (!orbitAll) clearOrbits();
     inameEl.textContent = obj.userData.name;
     infoEl.style.display = "block";
@@ -10737,6 +10791,11 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       addRow("Orbit period", ((ud.period || 0) / 60).toFixed(1) + " min");
       if (ud.norad) addRow("NORAD", String(ud.norad));
       addRow("Group", ud.group || "-");
+    } else if (ud.kind === "moon") {
+      addRow("Parent", ud.parent);
+      addRow("Orbit period", ud.period.toFixed(2) + " days" + (ud.retro ? " (retrograde)" : ""));
+      addRow("Orbit radius", Math.round(ud.aKm).toLocaleString() + " km");
+      addRow("Note", "Distance scaled for display, not to scale.");
     } else if (ud.kind === "planet") {
       addRow("Distance from Earth", ud.dist + " AU");
       addRow("Light travel time", (ud.dist * LIGHT_MIN_AU).toFixed(1) + " min");
@@ -10822,7 +10881,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
     var r = canvas.getBoundingClientRect();
     var m = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(m, camera);
-    var objs = [sunMesh, earth].concat(planetList, satList);
+    var objs = [sunMesh, earth].concat(planetList, satList, moonList);
     var hits = ray.intersectObjects(objs, false).filter(function (h) { return h.object.visible !== false; });
     var earthHit = null, other = null;
     for (var i = 0; i < hits.length; i++) {
@@ -10896,6 +10955,12 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       m.rotation.y = u.sign * 2 * Math.PI * simSec / (u.spinH * 3600);
       u.label.position.set(m.position.x, m.position.y + 0.22, m.position.z);
     });
+    moonList.forEach(function (m) {
+      var u = m.userData;
+      var ang = u.sign * 2 * Math.PI * simSec / (u.period * 86400) + u.phase;
+      var c = u.body.position;
+      m.position.set(c.x + u.rr * Math.cos(ang), c.y, c.z + u.rr * Math.sin(ang));
+    });
     if (sunV) sunMesh.position.copy(dirVec(sunV, 8));
     sunMesh.rotation.y = 2 * Math.PI * simSec / (25 * 86400);
     sunLight.position.copy(sunMesh.position);
@@ -10916,6 +10981,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
   loadGlobe();
   loadPhotos();
   loadSpace();
+  loadMoons();
   rebuildDock();
   setInterval(loadGlobe, 5 * 60 * 1000);
   setInterval(loadSpace, 15 * 60 * 1000);
