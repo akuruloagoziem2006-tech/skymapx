@@ -10404,7 +10404,21 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
 #scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #top{position:fixed;top:8px;left:10px;z-index:2;background:rgba(8,12,20,.8);padding:6px 10px;border-radius:6px}
 #top a{color:#8fb0cf;margin-right:10px}
-#status{position:fixed;bottom:8px;left:10px;right:10px;z-index:2;background:rgba(8,12,20,.8);padding:6px 10px;border-radius:6px;color:#9fb0c4}
+#status{position:fixed;bottom:8px;left:10px;right:10px;z-index:2;background:rgba(8,12,20,.8);padding:6px 10px;border-radius:6px;color:#9fb0c4;font-size:12px;line-height:1.35}
+#kpbox{position:fixed;top:auto;bottom:auto;left:10px;right:10px;z-index:2;background:rgba(8,12,20,.8);padding:5px 9px;border-radius:6px;color:#d9e2ef;font-size:12px;line-height:1.35}
+#top{font-size:13px;max-width:calc(100% - 20px)}
+#top a{margin-right:8px;display:inline-block;padding:2px 0}
+@media (max-width: 600px){
+  #top{top:6px;left:6px;right:6px;font-size:12px;padding:5px 8px}
+  #top a{margin-right:6px}
+  #kpbox{top:auto;bottom:64px;left:6px;right:6px}
+  #status{bottom:6px;left:6px;right:6px}
+}
+@media (min-width: 601px){
+  #top{top:12px;left:14px;font-size:14px}
+  #kpbox{top:12px;left:auto;right:14px;bottom:auto;width:300px;font-size:13px}
+  #status{bottom:12px;left:14px;right:14px;font-size:13px}
+}
 </style></head><body>
 <canvas id="scene"></canvas>
 <div id="top"><strong>Space now</strong> &middot; <a href="/globe">globe</a><a href="/space-weather">space weather</a><a href="/">home</a></div>
@@ -10454,7 +10468,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
   var PLANET_COLOURS = { Mercury: "#b5b2ac", Venus: "#f3e6b5", Mars: "#c1502e", Jupiter: "#d8b48a",
     Saturn: "#e4d2a0", Uranus: "#b5e3e8", Neptune: "#3f5fc0" };
   var kpEl = document.createElement("div");
-  kpEl.style.cssText = "position:fixed;top:56px;left:10px;z-index:2;background:rgba(8,12,20,.8);padding:6px 10px;border-radius:6px;color:#d9e2ef";
+  kpEl.id = "kpbox";
   document.body.appendChild(kpEl);
   function setPlanets(list) {
     planetMarks.forEach(function (m) { scene.remove(m); });
@@ -10514,7 +10528,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       .catch(function () { statusEl.textContent = "Satellite data could not be loaded. Try again shortly."; });
   }
   function resize() {
-    var w = window.innerWidth, h = window.innerHeight;
+    var w = window.innerWidth, h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
