@@ -240,6 +240,7 @@ app.config.update(
     SESSION_COOKIE_SECURE=os.environ.get("HTTPS", "1") == "1",
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
+    PERMANENT_SESSION_LIFETIME=timedelta(days=30),
 )
 
 def _get_csrf():
@@ -2265,6 +2266,7 @@ fetch("/api/listings")
   <input id="username" name="username" required maxlength="30" autocomplete="username">
   <label for="password">Password</label>
   <input id="password" name="password" type="password" required autocomplete="{% if action == '/signup' %}new-password{% else %}current-password{% endif %}">
+  {% if action == '/login' %}<p><label><input type="checkbox" name="stay" value="1" checked> Stay signed in on this device for 30 days</label></p>{% endif %}
   <p><button class="btn" type="submit">{{ button }}</button></p>
 </form>
 <p><a href="{{ link }}">{{ link_text }}</a></p>
@@ -4975,6 +4977,7 @@ def login():
                     _db.execute("UPDATE users SET last_login = ? WHERE username = ?", (_now_iso(), row["username"]))
                     _db.commit()
                 session["username"] = row["username"]
+                session.permanent = bool(request.form.get("stay"))
                 return redirect(after_login_url())
             record_failure(key)
             record_failure("ip:" + ip)
