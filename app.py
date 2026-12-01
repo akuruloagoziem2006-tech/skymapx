@@ -10700,6 +10700,29 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
     satList.forEach(function (sp) { orbitGroup.add(orbitLine(sp.userData, 0x3d6a9a, 0.25)); });
   }
 
+  var moonTexCache = {};
+  function moonTex(icy) {
+    var key = icy ? "icy" : "rock";
+    if (moonTexCache[key]) return moonTexCache[key];
+    var c = document.createElement("canvas"); c.width = 128; c.height = 128;
+    var g = c.getContext("2d");
+    var base = icy ? "#c9d4e2" : "#8e8e92";
+    g.fillStyle = base; g.beginPath(); g.arc(64, 64, 60, 0, Math.PI * 2); g.fill();
+    var s0 = icy ? 91 : 37;
+    function rnd() { s0 = (s0 * 16807) % 2147483647; return s0 / 2147483647; }
+    for (var i = 0; i < 26; i++) {
+      var x = 20 + rnd() * 88, y = 20 + rnd() * 88, r = 3 + rnd() * 9;
+      g.fillStyle = "rgba(40,40,45," + (0.18 + rnd() * 0.2).toFixed(2) + ")";
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "rgba(255,255,255,0.12)";
+      g.beginPath(); g.arc(x - r * 0.25, y - r * 0.25, r * 0.5, 0, Math.PI * 2); g.fill();
+    }
+    var shade = g.createRadialGradient(44, 40, 4, 64, 64, 64);
+    shade.addColorStop(0, "rgba(255,255,255,0.25)"); shade.addColorStop(1, "rgba(0,0,0,0.55)");
+    g.fillStyle = shade; g.beginPath(); g.arc(64, 64, 60, 0, Math.PI * 2); g.fill();
+    moonTexCache[key] = new THREE.CanvasTexture(c);
+    return moonTexCache[key];
+  }
   function prettyMoon(n) { return /^NAIF /.test(n) ? "Unnamed moon (" + n + ")" : n.charAt(0) + n.slice(1).toLowerCase(); }
   function attachMoons(body) {
     if (!moonsLoaded || body.userData.moonsDone) return;
@@ -10711,8 +10734,10 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
     list.forEach(function (m, i) {
       var o = m.orbit;
       var rr = sr * (2.6 + 1.2 * Math.log10(o.a_km / pk));
-      var size = name === "Earth" ? 0.03 : 0.014;
-      var dot = new THREE.Mesh(new THREE.SphereGeometry(size, 10, 8), new THREE.MeshBasicMaterial({ color: 0xc8c8c8 }));
+      var size = name === "Earth" ? 0.07 : 0.04;
+      var icy = !(name === "Earth" || name === "Mars" || name === "Mercury" || name === "Venus" || name === "Moon");
+      var dot = new THREE.Sprite(new THREE.SpriteMaterial({ map: moonTex(icy && o.a_km > 300000), depthTest: true }));
+      dot.scale.set(size, size, 1);
       dot.userData = { kind: "moon", name: prettyMoon(m.name), parent: name, body: body, rr: rr,
         period: o.period_days, sign: o.retrograde ? -1 : 1, phase: i * 2.399, aKm: o.a_km, retro: o.retrograde };
       moonGroup.add(dot);
