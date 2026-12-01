@@ -2322,7 +2322,7 @@ CAL_TEMPLATES = {"calendar.html": """{% extends "base.html" %}
 {% endfor %}
 </tbody></table></div>
 <h2>Meteor showers</h2>
-<p class="meta">Peak dates are approximate. They shift by a day or two from year to year, so check the International Meteor Organization for exact times.</p>
+<p class="meta">Peak dates are approximate. They shift by a day or two from year to year, so check the <a href="https://www.imo.net/calendar/">International Meteor Organization calendar</a> for exact times.</p>
 <div class="table-wrap"><table class="data">
 <thead><tr><th>Shower</th><th>Peak (about)</th></tr></thead>
 <tbody>
@@ -2339,6 +2339,15 @@ CAL_TEMPLATES = {"calendar.html": """{% extends "base.html" %}
 {% else %}
 <p class="meta">Space weather isn't available right now.</p>
 {% endif %}
+<h2>Planet events</h2>
+<p class="meta">Next 60 days, calculated from NASA's DE421 planetary data. Dates are approximate to a day. Times are geocentric, so the dates are the same from every place. Where a planet is in the sky from your place is on its place page. <a href="/calendar/planets.ics">Download as a calendar file</a>.</p>
+<div class="table-wrap"><table class="data">
+<thead><tr><th>Planet</th><th>Event</th><th>Date (UTC)</th></tr></thead>
+<tbody>
+{% for e in planets %}<tr><td>{{ e['planet'] }}</td><td>{{ e['event'] }}</td><td>{{ e['date'] }}</td></tr>
+{% else %}<tr><td colspan="3">No planet events in the next 60 days.</td></tr>
+{% endfor %}
+</tbody></table></div>
 <h2>Possible eclipses</h2>
 <p class="meta">Next 12 months. This is a simplified check, so it can miss an eclipse or list one that doesn't happen. Times are approximate, within about an hour. Check a published eclipse table before planning.</p>
 <div class="table-wrap"><table class="data">
@@ -5720,10 +5729,73 @@ def eclipse_for_place(place):
         visible = moon_altitude_deg(lat, lon, t) > 0
     return {"name": ECLIPSE_NAMES[c["kind"]], "when": t.strftime("%a %d %b %Y, %H:%M"), "visible": visible}
 
+PLANET_EVENT_BODIES = [("Mercury", "mercury barycenter", True), ("Venus", "venus barycenter", True),
+    ("Mars", "mars barycenter", False), ("Jupiter", "jupiter barycenter", False),
+    ("Saturn", "saturn barycenter", False), ("Uranus", "uranus barycenter", False),
+    ("Neptune", "neptune barycenter", False)]
+
+def planet_events(now):
+    """Conjunctions, oppositions and greatest elongations for the next 60 days, from DE421, daily samples.
+    Dates are to the nearest day. Cached for six hours."""
+    key = "planet-events-v2"
+    body = cache_get(key, 6 * 3600)
+    if body:
+        return json.loads(body)
+    if _pre_only():
+        return []
+    try:
+        eph = get_planet_kernel()
+    except Exception:
+        return []
+    ts = load.timescale()
+    start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    days = [start + timedelta(days=i) for i in range(61)]
+    t = ts.from_datetimes(days)
+    earth = eph["earth"]
+    sun_lon = earth.at(t).observe(eph["sun"]).apparent().ecliptic_latlon()[1].degrees
+    out = []
+    for name, kname, inner in PLANET_EVENT_BODIES:
+        lon = earth.at(t).observe(eph[kname]).apparent().ecliptic_latlon()[1].degrees
+        el = [abs(((float(lon[i]) - float(sun_lon[i]) + 180) % 360) - 180) for i in range(len(days))]
+        for i in range(1, len(days) - 1):
+            e = el[i]
+            when = days[i].strftime("%Y-%m-%d")
+            if e < 8 and e <= el[i - 1] and e <= el[i + 1]:
+                out.append({"planet": name, "event": "Conjunction with the Sun (not observable)", "iso": when})
+            elif not inner and e > 170 and e >= el[i - 1] and e >= el[i + 1]:
+                out.append({"planet": name, "event": "Opposition (best viewed all night)", "iso": when})
+            elif inner and e > 10 and e >= el[i - 1] and e >= el[i + 1]:
+                out.append({"planet": name, "event": f"Greatest elongation, {e:.0f} degrees from the Sun", "iso": when})
+    out.sort(key=lambda r: r["iso"])
+    for r in out:
+        r["date"] = datetime.strptime(r["iso"], "%Y-%m-%d").strftime("%a %d %b %Y")
+    cache_put(key, json.dumps(out))
+    return out
+
+@app.route("/calendar/planets.ics")
+def planet_events_ics():
+    now = datetime.now(timezone.utc)
+    fmt = "%Y%m%dT%H%M%SZ"
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//VEMMSUNJ//Planet events//EN"]
+    for i, e in enumerate(planet_events(now)):
+        start = datetime.strptime(e["iso"], "%Y-%m-%d").replace(tzinfo=timezone.utc)
+        end = start + timedelta(days=1)
+        lines += ["BEGIN:VEVENT",
+                  f"UID:{e['planet'].lower()}-{e['iso']}-{i}@vemmsunj",
+                  f"DTSTAMP:{now.strftime(fmt)}",
+                  f"DTSTART:{start.strftime(fmt)}",
+                  f"DTEND:{end.strftime(fmt)}",
+                  f"SUMMARY:{e['planet']}: {e['event']}",
+                  "DESCRIPTION:Geocentric planet event from VEMMSUNJ, calculated from NASA DE421. Dates are approximate to a day.",
+                  "END:VEVENT"]
+    lines += ["END:VCALENDAR", ""]
+    return Response("\r\n".join(lines), mimetype="text/calendar",
+                    headers={"Content-Disposition": "attachment; filename=vemmsunj-planets.ics"})
+
 @app.route("/calendar")
 def calendar_page():
     now = datetime.now(timezone.utc)
-    return render_template("calendar.html", phases=moon_phase_events(), showers=upcoming_showers(now), eclipses=eclipse_list(), kp=kp_status(),
+    return render_template("calendar.html", phases=moon_phase_events(), showers=upcoming_showers(now), eclipses=eclipse_list(), planets=planet_events(now), kp=kp_status(),
                            title="Calendar", section="calendar")
 
 # ---------- Offline support (installable app) ----------
