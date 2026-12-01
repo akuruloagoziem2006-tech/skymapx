@@ -10394,6 +10394,143 @@ def solar_activity():
         print(f"xray error: {e}", flush=True)
     return out
 
+SPACE_NOW_HTML = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VEMMSUNJ: Space now</title>
+<style>
+html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 system-ui,sans-serif;overflow:hidden}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#top{position:fixed;top:8px;left:10px;z-index:2;background:rgba(8,12,20,.8);padding:6px 10px;border-radius:6px}
+#top a{color:#8fb0cf;margin-right:10px}
+#status{position:fixed;bottom:8px;left:10px;right:10px;z-index:2;background:rgba(8,12,20,.8);padding:6px 10px;border-radius:6px;color:#9fb0c4}
+</style></head><body>
+<canvas id="scene"></canvas>
+<div id="top"><strong>Space now</strong> &middot; <a href="/globe">globe</a><a href="/space-weather">space weather</a><a href="/">home</a></div>
+<div id="status">Loading satellite positions...</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/satellite.js@4.1.4/dist/satellite.min.js"></script>
+<script>
+(function () {
+  var statusEl = document.getElementById("status");
+  if (typeof THREE === "undefined" || typeof satellite === "undefined") {
+    statusEl.textContent = "3D graphics could not load. Check your connection and reload.";
+    return;
+  }
+  var DEG = Math.PI / 180, KM_EARTH = 6371;
+  var renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("scene"), antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(40, 1, 0.01, 500);
+  camera.position.set(0, 0, 3.4);
+  scene.add(new THREE.AmbientLight(0x8fa0c4, 0.6));
+  var sunLight = new THREE.DirectionalLight(0xffffff, 1.0);
+  scene.add(sunLight);
+  var earthMat = new THREE.MeshPhongMaterial({ color: 0x2c6aa0, shininess: 10 });
+  var loader = new THREE.TextureLoader();
+  loader.crossOrigin = "anonymous";
+  loader.load("https://unpkg.com/three-globe@2.31.0/example/img/earth-blue-marble.jpg",
+    function (t) { earthMat.map = t; earthMat.color.set(0xffffff); earthMat.needsUpdate = true; }, undefined, function () {});
+  var earth = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), earthMat);
+  scene.add(earth);
+  // Stars
+  (function () {
+    var n = 2000, p = new Float32Array(n * 3);
+    for (var i = 0; i < n; i++) {
+      var u = Math.random() * 2 - 1, t = Math.random() * Math.PI * 2, r = Math.sqrt(1 - u * u);
+      p[i * 3] = 60 * r * Math.cos(t); p[i * 3 + 1] = 60 * u; p[i * 3 + 2] = 60 * r * Math.sin(t);
+    }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(p, 3));
+    scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 1.1, sizeAttenuation: false })));
+  })();
+  // Geodetic lat/lon/radius to scene coordinates, matching the globe's texture mapping
+  function toVec(lat, lon, r) {
+    var la = lat * DEG, lo = lon * DEG;
+    return new THREE.Vector3(r * Math.cos(la) * Math.cos(lo), r * Math.sin(la), -r * Math.cos(la) * Math.sin(lo));
+  }
+  var sats = [], posAttr = null, pts = null, sunDir = null;
+  function build(d) {
+    var list = (d.satellites || []).filter(function (s) { return s.tle1 && s.tle2; });
+    sats = list.map(function (s) {
+      return { name: s.name, rec: satellite.twoline2satrec(s.tle1, s.tle2), group: s.group || "" };
+    });
+    var n = sats.length, pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+    for (var i = 0; i < n; i++) { col[i * 3] = 0.45; col[i * 3 + 1] = 0.9; col[i * 3 + 2] = 1; }
+    var g = new THREE.BufferGeometry();
+    posAttr = new THREE.BufferAttribute(pos, 3);
+    g.setAttribute("position", posAttr);
+    g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    if (pts) scene.remove(pts);
+    pts = new THREE.Points(g, new THREE.PointsMaterial({ size: 3, vertexColors: true, sizeAttenuation: false }));
+    scene.add(pts);
+    if (d.sun) sunDir = d.sun;
+    statusEl.textContent = n + " satellites, positions calculated in your browser from their orbit data. Snapshot " +
+      String(d.fetched_at || "").replace("T", " ").slice(0, 16) + " UTC.";
+  }
+  function load() {
+    fetch("/api/globe", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.error || !d.satellites) { statusEl.textContent = d.error || "No satellite data yet."; return; }
+        build(d);
+      })
+      .catch(function () { statusEl.textContent = "Satellite data could not be loaded. Try again shortly."; });
+  }
+  function resize() {
+    var w = window.innerWidth, h = window.innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener("resize", resize);
+  resize();
+  var lastInteract = 0, drag = null;
+  var el = document.getElementById("scene");
+  el.addEventListener("pointerdown", function (e) { drag = [e.clientX, e.clientY]; lastInteract = Date.now(); });
+  el.addEventListener("pointermove", function (e) {
+    if (!drag) return;
+    earth.rotation.y += (e.clientX - drag[0]) * 0.005;
+    drag = [e.clientX, e.clientY]; lastInteract = Date.now();
+  });
+  el.addEventListener("pointerup", function () { drag = null; });
+  function frame() {
+    var now = new Date();
+    var gmst = satellite.gstime(now);
+    // Earth is drawn in geodetic coordinates, so the satellites and the texture line up
+    if (posAttr) {
+      for (var i = 0; i < sats.length; i++) {
+        var pv = satellite.propagate(sats[i].rec, now);
+        if (pv && pv.position) {
+          var g = satellite.eciToGeodetic(pv.position, gmst);
+          var v = toVec(g.latitude / DEG, g.longitude / DEG, 1 + g.height / KM_EARTH);
+          posAttr.setXYZ(i, v.x, v.y, v.z);
+        } else {
+          posAttr.setXYZ(i, 0, 0, 0);
+        }
+      }
+      posAttr.needsUpdate = true;
+    }
+    if (sunDir) {
+      var sg = satellite.eciToGeodetic({ x: sunDir[0] * 1.5e8, y: sunDir[1] * 1.5e8, z: sunDir[2] * 1.5e8 }, gmst);
+      sunLight.position.copy(toVec(sg.latitude / DEG, sg.longitude / DEG, 10));
+    }
+    if (Date.now() - lastInteract > 4000) earth.rotation.y += 0.0005;
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+  load();
+  setInterval(load, 5 * 60 * 1000);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body></html>
+"""
+
+@app.route("/space")
+def space_now_page():
+    return Response(SPACE_NOW_HTML, mimetype="text/html")
+
 @app.route("/space-weather")
 def space_weather_page():
     status = kp_status()
