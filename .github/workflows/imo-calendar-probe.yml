@@ -1,0 +1,14 @@
+name: IMO calendar content probe
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read the calendar page and look for reuse terms
+        run: |
+          curl -sL --max-time 60 -o cal.html -w "calendar: %{http_code} %{size_download} bytes\n" "https://www.imo.net/calendar/"
+          sed -e 's/<[^>]*>/ /g' cal.html | grep -iE "peak|maximum|shower|copyright|reproduc|licen|all rights|permission|terms" | head -n 30
+          echo "--- terms link:"
+          grep -oiE 'href="[^"]*(terms|licen|copyright|legal|privacy|disclaimer)[^"]*"' cal.html | sort -u | head -n 10
