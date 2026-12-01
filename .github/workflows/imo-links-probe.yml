@@ -1,0 +1,14 @@
+name: IMO calendar link probe
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Find the IMO calendar link on the home page
+        run: |
+          curl -sL --max-time 60 -o imo_home.html -w "home: %{http_code}\n" "https://www.imo.net/"
+          grep -oiE 'href="[^"]*(calendar|shower)[^"]*"' imo_home.html | sort -u | head -n 20
+          echo "--- terms or licence links:"
+          grep -oiE 'href="[^"]*(terms|licen|copyright|legal|privacy)[^"]*"' imo_home.html | sort -u | head -n 10
