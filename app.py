@@ -10397,60 +10397,79 @@ def solar_activity():
 
 SPACE_NOW_HTML = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>VEMMSUNJ: Space now</title>
 <style>
 html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 system-ui,sans-serif;overflow:hidden}
-#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#top{position:fixed;top:8px;left:10px;z-index:2;background:rgba(8,12,20,.8);padding:6px 10px;border-radius:6px}
-#top a{color:#8fb0cf;margin-right:10px}
-#status{position:fixed;bottom:8px;left:10px;right:10px;z-index:2;background:rgba(8,12,20,.8);padding:6px 10px;border-radius:6px;color:#9fb0c4;font-size:12px;line-height:1.35}
-#kpbox{position:fixed;top:auto;bottom:auto;left:10px;right:10px;z-index:2;background:rgba(8,12,20,.8);padding:5px 9px;border-radius:6px;color:#d9e2ef;font-size:12px;line-height:1.35}
-#top{font-size:13px;max-width:calc(100% - 20px)}
-#top a{margin-right:8px;display:inline-block;padding:2px 0}
-@media (max-width: 600px){
-  #top{top:6px;left:6px;right:6px;font-size:12px;padding:5px 8px}
-  #top a{margin-right:6px}
-  #kpbox{top:auto;bottom:64px;left:6px;right:6px}
-  #status{bottom:6px;left:6px;right:6px}
-}
-@media (min-width: 601px){
-  #top{top:12px;left:14px;font-size:14px}
-  #kpbox{top:12px;left:auto;right:14px;bottom:auto;width:300px;font-size:13px}
-  #status{bottom:12px;left:14px;right:14px;font-size:13px}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.box{position:fixed;z-index:2;background:rgba(8,12,20,.86);border-radius:8px;padding:6px 9px;box-sizing:border-box}
+#top{top:6px;left:6px;right:6px;font-size:12px}
+#top a{color:#8fb0cf;margin-right:9px;text-decoration:none}
+#kp{top:44px;left:6px;right:6px;font-size:11px;max-height:20vh;overflow:auto}
+#info{display:none;left:6px;right:6px;bottom:170px;max-height:30vh;overflow:auto;font-size:12px}
+#info h3{margin:0 0 4px;font-size:14px;color:#eaf1fb}
+#info .row{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted #1d2a3d;padding:2px 0}
+#info .k{color:#8fb0cf}
+#dock{bottom:40px;left:6px;right:6px;display:flex;flex-wrap:wrap;gap:5px;font-size:11px;max-height:30vh;overflow:auto}
+#dock button,#info button{background:#17202d;color:#d9e2ef;border:1px solid #2f3f5a;border-radius:5px;padding:5px 7px;font:inherit;cursor:pointer}
+#dock button.on{background:#2a4f7a;border-color:#5b8fc9}
+#bar{bottom:6px;left:6px;right:6px;font-size:11px;color:#9fb0c4}
+@media (min-width:601px){
+  #top{top:12px;left:14px;right:auto;font-size:14px}
+  #kp{top:12px;left:auto;right:14px;width:360px;font-size:12px;max-height:40vh}
+  #info{left:14px;right:auto;bottom:auto;top:90px;width:300px;max-height:60vh;font-size:13px}
+  #dock{left:auto;right:14px;bottom:50px;width:480px;font-size:12px;max-height:40vh}
+  #bar{left:14px;right:14px;bottom:12px;font-size:13px}
 }
 </style></head><body>
 <canvas id="scene"></canvas>
-<div id="top"><strong>Space now</strong> &middot; <a href="/globe">globe</a><a href="/space-weather">space weather</a><a href="/">home</a></div>
-<div id="status">Loading satellite positions...</div>
+<div id="top" class="box"><strong>Space now</strong> &middot; <a href="/globe">globe</a><a href="/space-weather">space weather</a><a href="/">home</a></div>
+<div id="kp" class="box">Loading planets and Kp...</div>
+<div id="info" class="box"><button id="close" style="float:right">Close</button><h3 id="iname"></h3><div id="irows"></div></div>
+<div id="dock" class="box"></div>
+<div id="bar" class="box">Loading satellite positions...</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/satellite.js@4.1.4/dist/satellite.min.js"></script>
 <script>
 (function () {
-  var statusEl = document.getElementById("status");
+  var KM = 6371, LIGHT_MIN_AU = 8.317;
+  var barEl = document.getElementById("bar"), kpEl = document.getElementById("kp");
+  var infoEl = document.getElementById("info"), inameEl = document.getElementById("iname");
+  var irowsEl = document.getElementById("irows"), dockEl = document.getElementById("dock");
+  var canvas = document.getElementById("scene");
   if (typeof THREE === "undefined" || typeof satellite === "undefined") {
-    statusEl.textContent = "3D graphics could not load. Check your connection and reload.";
+    barEl.textContent = "3D graphics could not load. Check your connection and reload.";
     return;
   }
-  var DEG = Math.PI / 180, KM_EARTH = 6371;
-  var renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("scene"), antialias: true });
+  // Rotation periods in hours, and direction of spin (-1 is retrograde)
+  var SPIN = { Mercury: [1407.6, 1], Venus: [5832.5, -1], Mars: [24.62, 1], Jupiter: [9.925, 1],
+    Saturn: [10.66, 1], Uranus: [17.24, -1], Neptune: [16.11, 1] };
+  var COLOURS = { Mercury: "#8C8580", Venus: "#E6C97A", Mars: "#C1502E", Jupiter: "#D8B48A",
+    Saturn: "#E4D2A0", Uranus: "#B5E3E8", Neptune: "#3F5FC0" };
+  var PHOTO_RULES = [["iss", /ISS|NAUKA|ZARYA/i], ["tiangong", /TIANHE|MENGTIAN|WENTIAN|TIANGONG|^CSS/i],
+    ["hubble", /HUBBLE|^HST/i], ["sentinel-2", /SENTINEL-2/i], ["landsat-8", /LANDSAT 8/i],
+    ["terra", /^TERRA/i], ["aqua", /^AQUA/i]];
+
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   var scene = new THREE.Scene();
-  var camera = new THREE.PerspectiveCamera(40, 1, 0.01, 500);
-  camera.position.set(0, 0, 3.4);
-  scene.add(new THREE.AmbientLight(0x8fa0c4, 0.6));
-  var sunLight = new THREE.DirectionalLight(0xffffff, 1.0);
+  var camera = new THREE.PerspectiveCamera(45, 1, 0.01, 500);
+  var view = { az: 0.6, el: 0.3, dist: 3.6 };
+  var origin = new THREE.Vector3(), curTarget = new THREE.Vector3();
+  scene.add(new THREE.AmbientLight(0x6f7fa5, 0.55));
+  var sunLight = new THREE.DirectionalLight(0xffffff, 1.1);
   scene.add(sunLight);
-  var earthMat = new THREE.MeshPhongMaterial({ color: 0x2c6aa0, shininess: 10 });
-  var loader = new THREE.TextureLoader();
-  loader.crossOrigin = "anonymous";
-  loader.load("https://unpkg.com/three-globe@2.31.0/example/img/earth-blue-marble.jpg",
-    function (t) { earthMat.map = t; earthMat.color.set(0xffffff); earthMat.needsUpdate = true; }, undefined, function () {});
-  var earth = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), earthMat);
-  scene.add(earth);
+
+  var simMs = Date.now(), speed = 1, playing = true, lastT = performance.now();
+  var sunV = [1, 0, 0], satList = [], planetList = [], selected = null, focusObj = null;
+  var orbitAll = false, lastInfo = 0, photoData = {}, photoTex = {}, texCache = {};
+  var satGroup = new THREE.Group(), planetGroup = new THREE.Group();
+  var labelGroup = new THREE.Group(), orbitGroup = new THREE.Group();
+  scene.add(satGroup); scene.add(planetGroup); scene.add(labelGroup); scene.add(orbitGroup);
+
   // Stars
   (function () {
-    var n = 2000, p = new Float32Array(n * 3);
+    var n = 2200, p = new Float32Array(n * 3);
     for (var i = 0; i < n; i++) {
       var u = Math.random() * 2 - 1, t = Math.random() * Math.PI * 2, r = Math.sqrt(1 - u * u);
       p[i * 3] = 60 * r * Math.cos(t); p[i * 3 + 1] = 60 * u; p[i * 3 + 2] = 60 * r * Math.sin(t);
@@ -10459,59 +10478,95 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
     g.setAttribute("position", new THREE.BufferAttribute(p, 3));
     scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 1.1, sizeAttenuation: false })));
   })();
-  // Geodetic lat/lon/radius to scene coordinates, matching the globe's texture mapping
-  function toVec(lat, lon, r) {
-    var la = lat * DEG, lo = lon * DEG;
-    return new THREE.Vector3(r * Math.cos(la) * Math.cos(lo), r * Math.sin(la), -r * Math.cos(la) * Math.sin(lo));
+
+  // Earth: blue marble texture when it loads, a plain ocean colour until then
+  var earthMat = new THREE.MeshPhongMaterial({ color: 0x2c6aa0, shininess: 10 });
+  var tl = new THREE.TextureLoader();
+  tl.crossOrigin = "anonymous";
+  tl.load("https://unpkg.com/three-globe@2.31.0/example/img/earth-blue-marble.jpg",
+    function (t) { earthMat.map = t; earthMat.color.set(0xffffff); earthMat.needsUpdate = true; }, undefined, function () {});
+  var earth = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), earthMat);
+  earth.userData = { kind: "earth", name: "Earth", radius: KM };
+  scene.add(earth);
+  var sunMesh = new THREE.Mesh(new THREE.SphereGeometry(0.35, 32, 24), new THREE.MeshBasicMaterial({ color: 0xffe27a }));
+  sunMesh.userData = { kind: "sun", name: "Sun" };
+  scene.add(sunMesh);
+
+  // Coordinates: ECI (km) to scene units, with Earth at radius 1
+  function eciVec(p) { return new THREE.Vector3(p.x / KM, p.z / KM, -p.y / KM); }
+  // Direction vectors from the server (equatorial), placed at radius 3
+  function dirVec(d, r) { return new THREE.Vector3(d[0] * r, d[2] * r, -d[1] * r); }
+
+  function planetTex(name, hex) {
+    var c = document.createElement("canvas"); c.width = 512; c.height = 256;
+    var g = c.getContext("2d");
+    g.fillStyle = hex; g.fillRect(0, 0, 512, 256);
+    var s = 7;
+    function rnd() { s = (s * 16807) % 2147483647; return s / 2147483647; }
+    if (name === "Jupiter" || name === "Saturn") {
+      for (var y = 0; y < 256; y += 5) {
+        g.fillStyle = rnd() < 0.5 ? "rgba(150,95,55,0.35)" : "rgba(255,245,225,0.25)";
+        g.fillRect(0, y, 512, 2 + rnd() * 4);
+      }
+    } else {
+      for (var i = 0; i < 900; i++) {
+        g.fillStyle = "rgba(0,0,0," + (0.04 + rnd() * 0.12).toFixed(2) + ")";
+        g.beginPath(); g.arc(rnd() * 512, rnd() * 256, 1 + rnd() * 7, 0, Math.PI * 2); g.fill();
+      }
+    }
+    return new THREE.CanvasTexture(c);
   }
-  var sats = [], satGroup = null, sunDir = null, planetMarks = [];
-  var PLANET_COLOURS = { Mercury: "#8C8580", Venus: "#E6C97A", Mars: "#C1502E", Jupiter: "#D8B48A",
-    Saturn: "#E4D2A0", Uranus: "#B5E3E8", Neptune: "#3F5FC0" };
-  var kpEl = document.createElement("div");
-  kpEl.id = "kpbox";
-  document.body.appendChild(kpEl);
+  function makeLabel(name) {
+    var c = document.createElement("canvas"); c.width = 256; c.height = 64;
+    var g = c.getContext("2d");
+    g.font = "30px sans-serif"; g.fillStyle = "#e6edf7"; g.fillText(name, 8, 44);
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true }));
+    sp.scale.set(0.5, 0.125, 1);
+    labelGroup.add(sp);
+    return sp;
+  }
   function setPlanets(list) {
-    planetMarks.forEach(function (m) { scene.remove(m); });
-    planetMarks = [];
-    (list || []).forEach(function (pl) {
-      var c = document.createElement("canvas");
-      c.width = 256; c.height = 64;
-      var g = c.getContext("2d");
-      g.fillStyle = PLANET_COLOURS[pl.name] || "#e6edf7";
-      g.beginPath(); g.arc(20, 32, 10, 0, Math.PI * 2); g.fill();
-      g.fillStyle = "#e6edf7"; g.font = "28px sans-serif";
-      g.fillText(pl.name, 40, 42);
-      var tex = new THREE.CanvasTexture(c);
-      var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }));
-      sp.scale.set(0.6, 0.15, 1);
-      sp.userData.dir = [pl.x, pl.y, pl.z];
-      scene.add(sp);
-      planetMarks.push(sp);
+    var byName = {};
+    planetList.forEach(function (m) { byName[m.userData.name] = m; });
+    var next = [];
+    (list || []).forEach(function (p) {
+      var m = byName[p.name];
+      if (m) {
+        m.userData.dir = [p.x, p.y, p.z]; m.userData.dist = p.distance_au;
+        delete byName[p.name];
+      } else {
+        var spin = SPIN[p.name] || [24, 1];
+        var r = p.name === "Jupiter" ? 0.17 : (p.name === "Saturn" ? 0.15 : 0.1);
+        m = new THREE.Mesh(new THREE.SphereGeometry(r, 48, 32),
+          new THREE.MeshPhongMaterial({ map: planetTex(p.name, COLOURS[p.name] || "#cccccc"), shininess: 8 }));
+        if (p.name === "Saturn") {
+          var ring = new THREE.Mesh(new THREE.RingGeometry(r * 1.4, r * 2.2, 64),
+            new THREE.MeshBasicMaterial({ color: 0xd8c79a, side: THREE.DoubleSide, transparent: true, opacity: 0.6 }));
+          ring.rotation.x = Math.PI / 2;
+          m.add(ring);
+        }
+        m.userData = { kind: "planet", name: p.name, dist: p.distance_au, dir: [p.x, p.y, p.z],
+          spinH: spin[0], sign: spin[1], radius: r };
+        m.userData.label = makeLabel(p.name);
+        planetGroup.add(m);
+      }
+      next.push(m);
     });
+    Object.keys(byName).forEach(function (k) {
+      var m = byName[k];
+      planetGroup.remove(m); labelGroup.remove(m.userData.label);
+    });
+    planetList = next;
+    rebuildDock();
   }
-  function loadSpace() {
-    fetch("/api/space-now", { cache: "no-store" })
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        setPlanets(d.planets);
-        var list = (d.planets || []).map(function (p) { return p.name + " " + p.distance_au + " AU"; }).join(" · ");
-        var kp = (d.kp !== null && d.kp !== undefined) ? "Kp " + d.kp + " (" + (d.kp_level || "") + "). " : "";
-        kpEl.textContent = kp + "Planets from Earth: " + list + ".";
-      })
-      .catch(function () { kpEl.textContent = "Planet and Kp data could not be loaded."; });
-  }
-  var texCache = {}, photoData = {}, photoTex = {};
-  var PHOTO_RULES = [["iss", /ISS|NAUKA|ZARYA/i], ["tiangong", /TIANHE|MENGTIAN|WENTIAN|TIANGONG|^CSS/i],
-    ["hubble", /HUBBLE|^HST/i], ["sentinel-2", /SENTINEL-2/i], ["landsat-8", /LANDSAT 8/i],
-    ["terra", /^TERRA/i], ["aqua", /^AQUA/i]];
+
   function drawSatTex(kind) {
     if (texCache[kind]) return texCache[kind];
     var c = document.createElement("canvas"); c.width = 128; c.height = 128;
     var g = c.getContext("2d");
     g.translate(64, 64);
     g.fillStyle = "#c9d6e8"; g.fillRect(-12, -12, 24, 24);
-    g.fillStyle = "#2f5f99";
-    g.strokeStyle = "#dfe7f2"; g.lineWidth = 2;
+    g.fillStyle = "#2f5f99"; g.strokeStyle = "#dfe7f2"; g.lineWidth = 2;
     if (kind === "station") {
       g.fillRect(-62, -16, 44, 32); g.fillRect(18, -16, 44, 32);
       for (var k = -62; k < -18; k += 9) { g.beginPath(); g.moveTo(k, -16); g.lineTo(k, 16); g.stroke(); }
@@ -10524,67 +10579,193 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       g.beginPath(); g.moveTo(0, -12); g.lineTo(0, -38); g.stroke();
       g.beginPath(); g.arc(0, -40, 7, 0, Math.PI * 2); g.stroke();
     }
-    var t = new THREE.CanvasTexture(c);
-    texCache[kind] = t;
-    return t;
+    texCache[kind] = new THREE.CanvasTexture(c);
+    return texCache[kind];
   }
-  function photoTexFor(name) {
-    var key = null;
+  function photoKey(name) {
     for (var i = 0; i < PHOTO_RULES.length; i++) {
-      if (PHOTO_RULES[i][1].test(name)) { key = PHOTO_RULES[i][0]; break; }
+      if (PHOTO_RULES[i][1].test(name)) return PHOTO_RULES[i][0];
     }
-    if (!key || !photoData[key]) return null;
-    if (!photoTex[key]) {
-      var l = new THREE.TextureLoader();
-      l.crossOrigin = "anonymous";
-      photoTex[key] = l.load(photoData[key].image);
-    }
-    return photoTex[key];
+    return null;
   }
-  function matFor(o) {
-    var t = photoTexFor(o.name) || drawSatTex(o.kind);
-    return new THREE.SpriteMaterial({ map: t, depthTest: false });
+  function applyPhotos() {
+    satList.forEach(function (sp) {
+      var key = photoKey(sp.userData.name);
+      if (!key || !photoData[key]) return;
+      if (!photoTex[key]) {
+        var l = new THREE.TextureLoader(); l.crossOrigin = "anonymous";
+        photoTex[key] = l.load(photoData[key].image);
+      }
+      if (sp.material.map !== photoTex[key]) { sp.material.map = photoTex[key]; sp.material.needsUpdate = true; }
+    });
   }
-  function build(d) {
+  function buildSats(d) {
     var list = (d.satellites || []).filter(function (s) { return s.tle1 && s.tle2; });
-    sats = list.map(function (s) {
-      var station = /ISS|CSS|TIANHE|MENGTIAN|WENTIAN|SHENZHOU|TIANZHOU|PROGRESS/i.test(s.name);
-      return { name: s.name, rec: satellite.twoline2satrec(s.tle1, s.tle2), kind: station ? "station" : "craft", sprite: null };
+    var old = {};
+    satList.forEach(function (sp) { old[sp.userData.name] = sp; });
+    var next = [];
+    list.forEach(function (s) {
+      var sp = old[s.name];
+      if (sp) {
+        sp.userData.rec = satellite.twoline2satrec(s.tle1, s.tle2);
+        sp.userData.period = s.period_s; sp.userData.norad = s.norad; sp.userData.group = s.group || "";
+        delete old[s.name];
+      } else {
+        var station = /ISS|CSS|TIANHE|MENGTIAN|WENTIAN|SHENZHOU|TIANZHOU|PROGRESS/i.test(s.name);
+        sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: drawSatTex(station ? "station" : "craft"), depthTest: true }));
+        var sz = station ? 0.09 : 0.065;
+        sp.scale.set(sz, sz, 1);
+        sp.userData = { kind: "satellite", name: s.name, norad: s.norad, group: s.group || "",
+          rec: satellite.twoline2satrec(s.tle1, s.tle2), period: s.period_s, station: station };
+        satGroup.add(sp);
+      }
+      next.push(sp);
     });
-    if (satGroup) scene.remove(satGroup);
-    satGroup = new THREE.Group();
-    sats.forEach(function (o) {
-      var sp = new THREE.Sprite(matFor(o));
-      var sz = o.kind === "station" ? 0.09 : 0.065;
-      sp.scale.set(sz, sz, 1);
-      o.sprite = sp;
-      satGroup.add(sp);
+    Object.keys(old).forEach(function (k) {
+      var sp = old[k];
+      satGroup.remove(sp);
+      if (selected === sp) select(null);
     });
-    scene.add(satGroup);
-    if (d.sun) sunDir = d.sun;
-    statusEl.textContent = sats.length + " satellites, positions calculated in your browser from their orbit data. Snapshot " +
-      String(d.fetched_at || "").replace("T", " ").slice(0, 16) + " UTC.";
+    satList = next;
+    applyPhotos();
+    barEl.textContent = satList.length + " satellites, positions calculated in your browser from their orbit data. " +
+      "Snapshot " + String(d.fetched_at || "").replace("T", " ").slice(0, 16) + " UTC. Tap any body for details.";
+  }
+
+  function orbitLine(ud, colour, opacity) {
+    var pts = [], P = (ud.period || 5700) * 1000, N = 90;
+    for (var k = 0; k < N; k++) {
+      var pv = satellite.propagate(ud.rec, new Date(simMs + P * k / N));
+      if (pv && pv.position) pts.push(eciVec(pv.position));
+    }
+    var g = new THREE.BufferGeometry().setFromPoints(pts);
+    return new THREE.LineLoop(g, new THREE.LineBasicMaterial({ color: colour, transparent: true, opacity: opacity }));
+  }
+  function clearOrbits() {
+    while (orbitGroup.children.length) orbitGroup.remove(orbitGroup.children[0]);
+  }
+  function showOrbit(sp) {
+    clearOrbits();
+    if (sp) orbitGroup.add(orbitLine(sp.userData, 0x5fb0ff, 0.9));
+  }
+  function showAllOrbits() {
+    clearOrbits();
+    satList.forEach(function (sp) { orbitGroup.add(orbitLine(sp.userData, 0x3d6a9a, 0.25)); });
+  }
+
+  function select(obj) {
+    selected = obj; focusObj = obj;
+    if (!obj) {
+      view.dist = 3.6;
+      infoEl.style.display = "none";
+      if (!orbitAll) clearOrbits();
+      rebuildDock();
+      return;
+    }
+    var k = obj.userData.kind;
+    view.dist = k === "satellite" ? 1.2 : (k === "planet" ? 0.7 : (k === "sun" ? 4 : 3.2));
+    if (k === "satellite" && !orbitAll) showOrbit(obj);
+    else if (!orbitAll) clearOrbits();
+    inameEl.textContent = obj.userData.name;
+    infoEl.style.display = "block";
+    lastInfo = 0;
+    updateInfo();
+    rebuildDock();
+  }
+  function addRow(label, value) {
+    var d = document.createElement("div"); d.className = "row";
+    var a = document.createElement("span"); a.className = "k"; a.textContent = label;
+    var b = document.createElement("span"); b.textContent = value;
+    d.appendChild(a); d.appendChild(b);
+    irowsEl.appendChild(d);
+  }
+  function updateInfo() {
+    if (!selected) return;
+    var ud = selected.userData;
+    irowsEl.textContent = "";
+    if (ud.kind === "satellite") {
+      var pv = satellite.propagate(ud.rec, new Date(simMs));
+      if (pv && pv.position) {
+        var p = pv.position, v = pv.velocity;
+        addRow("Altitude", Math.round(Math.sqrt(p.x * p.x + p.y * p.y + p.z * p.z) - KM) + " km");
+        addRow("Speed", Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z).toFixed(2) + " km/s");
+      }
+      addRow("Type", ud.station ? "Space station" : "Spacecraft");
+      addRow("Orbit period", ((ud.period || 0) / 60).toFixed(1) + " min");
+      if (ud.norad) addRow("NORAD", String(ud.norad));
+      addRow("Group", ud.group || "-");
+    } else if (ud.kind === "planet") {
+      addRow("Distance from Earth", ud.dist + " AU");
+      addRow("Light travel time", (ud.dist * LIGHT_MIN_AU).toFixed(1) + " min");
+      addRow("Rotation period", ud.spinH + " h" + (ud.sign < 0 ? " (retrograde)" : ""));
+      addRow("Note", "Not to scale. Placed at its real direction from Earth.");
+    } else if (ud.kind === "sun") {
+      addRow("Distance", "about 1 AU");
+      addRow("Note", "Shown at its real direction. Not to scale.");
+    } else {
+      addRow("Radius", KM + " km");
+      addRow("Rotation", "Real speed, one turn in about 23.9 h");
+    }
+  }
+
+  function rebuildDock() {
+    dockEl.textContent = "";
+    function btn(label, fn, on) {
+      var x = document.createElement("button");
+      x.type = "button"; x.textContent = label;
+      if (on) x.className = "on";
+      x.addEventListener("click", fn);
+      dockEl.appendChild(x);
+    }
+    [["Real time", 1], ["60x", 60], ["600x", 600]].forEach(function (s) {
+      btn(s[0], function () { speed = s[1]; playing = true; rebuildDock(); }, speed === s[1] && playing);
+    });
+    btn("Live", function () { simMs = Date.now(); speed = 1; playing = true; rebuildDock(); }, false);
+    btn(playing ? "Pause" : "Play", function () { playing = !playing; rebuildDock(); }, false);
+    btn(orbitAll ? "Hide all orbits" : "All orbits", function () {
+      orbitAll = !orbitAll;
+      if (orbitAll) showAllOrbits();
+      else if (selected && selected.userData.kind === "satellite") showOrbit(selected);
+      else clearOrbits();
+      rebuildDock();
+    }, orbitAll);
+    btn("Earth", function () { select(earth); }, selected === earth);
+    btn("Sun", function () { select(sunMesh); }, selected === sunMesh);
+    planetList.forEach(function (m) {
+      btn(m.userData.name, function () { select(m); }, selected === m);
+    });
+  }
+
+  function loadGlobe() {
+    fetch("/api/globe", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.error || !d.satellites) { barEl.textContent = d.error || "No satellite data yet."; return; }
+        if (d.sun) sunV = d.sun;
+        buildSats(d);
+      })
+      .catch(function () { barEl.textContent = "Satellite data could not be loaded. Try again shortly."; });
   }
   function loadPhotos() {
     fetch("/api/sat_photos", { cache: "no-store" })
       .then(function (r) { return r.json(); })
-      .then(function (d) {
-        photoData = d.photos || {};
-        sats.forEach(function (o) {
-          if (o.sprite && photoTexFor(o.name)) o.sprite.material = matFor(o);
-        });
-      })
+      .then(function (d) { photoData = d.photos || {}; applyPhotos(); })
       .catch(function () {});
   }
-  function load() {
-    fetch("/api/globe", { cache: "no-store" })
+  function loadSpace() {
+    fetch("/api/space-now", { cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        if (d.error || !d.satellites) { statusEl.textContent = d.error || "No satellite data yet."; return; }
-        build(d);
+        setPlanets(d.planets);
+        var list = (d.planets || []).map(function (p) { return p.name + " " + p.distance_au + " AU"; }).join(", ");
+        var kp = (d.kp !== null && d.kp !== undefined) ? "Kp " + d.kp + " (" + (d.kp_level || "") + "). " : "";
+        kpEl.textContent = kp + "Planets from Earth: " + list + ".";
       })
-      .catch(function () { statusEl.textContent = "Satellite data could not be loaded. Try again shortly."; });
+      .catch(function () { kpEl.textContent = "Planet and Kp data could not be loaded."; });
   }
+
+  // Controls: drag to rotate, wheel or pinch to zoom, tap to select, double-tap to reset
+  var pointers = {}, dragged = false, pinchD = 0;
   function resize() {
     var w = window.innerWidth, h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
     renderer.setSize(w, h, false);
@@ -10593,49 +10774,106 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
   }
   window.addEventListener("resize", resize);
   resize();
-  var lastInteract = 0, drag = null;
-  var el = document.getElementById("scene");
-  el.addEventListener("pointerdown", function (e) { drag = [e.clientX, e.clientY]; lastInteract = Date.now(); });
-  el.addEventListener("pointermove", function (e) {
-    if (!drag) return;
-    earth.rotation.y += (e.clientX - drag[0]) * 0.005;
-    drag = [e.clientX, e.clientY]; lastInteract = Date.now();
+  var ray = new THREE.Raycaster();
+  function pickAt(e) {
+    var r = canvas.getBoundingClientRect();
+    var m = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(m, camera);
+    var objs = [sunMesh, earth].concat(planetList, satList);
+    var hits = ray.intersectObjects(objs, false).filter(function (h) { return h.object.visible !== false; });
+    var earthHit = null, other = null;
+    for (var i = 0; i < hits.length; i++) {
+      if (hits[i].object === earth) { if (!earthHit) earthHit = hits[i]; }
+      else if (!other) other = hits[i];
+    }
+    // Earth hides anything behind it
+    if (earthHit && (!other || earthHit.distance < other.distance)) select(earth);
+    else if (other) select(other.object);
+    else select(null);
+  }
+  canvas.addEventListener("pointerdown", function (e) {
+    pointers[e.pointerId] = [e.clientX, e.clientY];
+    canvas.setPointerCapture(e.pointerId);
+    if (Object.keys(pointers).length === 1) dragged = false;
+    if (Object.keys(pointers).length === 2) {
+      var k = Object.keys(pointers).map(function (i) { return pointers[i]; });
+      pinchD = Math.hypot(k[0][0] - k[1][0], k[0][1] - k[1][1]);
+    }
   });
-  el.addEventListener("pointerup", function () { drag = null; });
-  function frame() {
-    var now = new Date();
-    var gmst = satellite.gstime(now);
-    // Earth is drawn in geodetic coordinates, so the satellites and the texture line up
-    for (var i = 0; i < sats.length; i++) {
-      var sp = sats[i].sprite;
-      if (!sp) continue;
-      var pv = satellite.propagate(sats[i].rec, now);
-      if (pv && pv.position) {
-        var g = satellite.eciToGeodetic(pv.position, gmst);
-        var v = toVec(g.latitude / DEG, g.longitude / DEG, 1 + g.height / KM_EARTH);
-        sp.position.copy(v);
-        sp.visible = true;
-      } else {
-        sp.visible = false;
-      }
+  canvas.addEventListener("pointermove", function (e) {
+    var prev = pointers[e.pointerId];
+    if (!prev) return;
+    var cur = [e.clientX, e.clientY];
+    pointers[e.pointerId] = cur;
+    if (Object.keys(pointers).length === 2) {
+      var k = Object.keys(pointers).map(function (i) { return pointers[i]; });
+      var d = Math.hypot(k[0][0] - k[1][0], k[0][1] - k[1][1]);
+      if (pinchD > 0) view.dist = Math.max(0.5, Math.min(12, view.dist * pinchD / d));
+      pinchD = d; dragged = true;
+    } else {
+      var dx = cur[0] - prev[0], dy = cur[1] - prev[1];
+      if (Math.abs(dx) + Math.abs(dy) > 3) dragged = true;
+      view.az -= dx * 0.006;
+      view.el = Math.max(-1.4, Math.min(1.4, view.el + dy * 0.006));
     }
-    if (sunDir) {
-      var sg = satellite.eciToGeodetic({ x: sunDir[0] * 1.5e8, y: sunDir[1] * 1.5e8, z: sunDir[2] * 1.5e8 }, gmst);
-      sunLight.position.copy(toVec(sg.latitude / DEG, sg.longitude / DEG, 10));
+  });
+  canvas.addEventListener("pointerup", function (e) {
+    var wasOne = Object.keys(pointers).length === 1;
+    delete pointers[e.pointerId];
+    if (wasOne && !dragged) pickAt(e);
+    if (Object.keys(pointers).length === 0) dragged = false;
+  });
+  canvas.addEventListener("pointercancel", function (e) { delete pointers[e.pointerId]; });
+  canvas.addEventListener("wheel", function (e) {
+    e.preventDefault();
+    view.dist = Math.max(0.5, Math.min(12, view.dist * (e.deltaY > 0 ? 1.1 : 0.9)));
+  }, { passive: false });
+  canvas.addEventListener("dblclick", function () {
+    view = { az: 0.6, el: 0.3, dist: 3.6 };
+    select(null);
+  });
+  document.getElementById("close").addEventListener("click", function () { select(null); });
+
+  function frame(now) {
+    var dt = Math.min(0.1, (now - lastT) / 1000);
+    lastT = now;
+    if (playing) simMs += dt * 1000 * speed;
+    var d = new Date(simMs);
+    var simSec = simMs / 1000;
+    earth.rotation.y = satellite.gstime(d);
+    for (var i = 0; i < satList.length; i++) {
+      var sp = satList[i];
+      var pv = satellite.propagate(sp.userData.rec, d);
+      if (pv && pv.position) { sp.position.copy(eciVec(pv.position)); sp.visible = true; }
+      else { sp.visible = false; }
     }
-    for (var pi = 0; pi < planetMarks.length; pi++) {
-      var dir = planetMarks[pi].userData.dir;
-      var pg = satellite.eciToGeodetic({ x: dir[0] * 1.5e8, y: dir[1] * 1.5e8, z: dir[2] * 1.5e8 }, gmst);
-      planetMarks[pi].position.copy(toVec(pg.latitude / DEG, pg.longitude / DEG, 3));
-    }
-    if (Date.now() - lastInteract > 4000) earth.rotation.y += 0.0005;
+    planetList.forEach(function (m) {
+      var u = m.userData;
+      m.position.copy(dirVec(u.dir, 3));
+      m.rotation.y = u.sign * 2 * Math.PI * simSec / (u.spinH * 3600);
+      u.label.position.set(m.position.x, m.position.y + 0.22, m.position.z);
+    });
+    if (sunV) sunMesh.position.copy(dirVec(sunV, 8));
+    sunLight.position.copy(sunMesh.position);
+    // Camera follows the focused body, and orbits it when dragged
+    var want = focusObj ? focusObj.position : origin;
+    curTarget.lerp(want, 0.15);
+    var cosE = Math.cos(view.el);
+    camera.position.set(curTarget.x + view.dist * cosE * Math.sin(view.az),
+      curTarget.y + view.dist * Math.sin(view.el),
+      curTarget.z + view.dist * cosE * Math.cos(view.az));
+    camera.lookAt(curTarget);
+    if (selected && now - lastInfo > 400) { updateInfo(); lastInfo = now; }
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }
-  load();
+
+  function setKpFromLoad() {}
+  loadGlobe();
   loadPhotos();
   loadSpace();
-  setInterval(load, 5 * 60 * 1000);
+  rebuildDock();
+  setInterval(loadGlobe, 5 * 60 * 1000);
   setInterval(loadSpace, 15 * 60 * 1000);
   requestAnimationFrame(frame);
 })();
