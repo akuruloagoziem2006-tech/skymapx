@@ -6096,6 +6096,13 @@ SKIP_PREFIXES = ("/api/", "/static/", "/admin", "/sw.js", "/manifest", "/icon.sv
 def _now_iso():
     return datetime.now(timezone.utc).isoformat(timespec="minutes")
 
+BOT_UA_RE = re.compile(r"bot|crawl|spider|slurp|preview|monitor|uptime|curl|wget|python-requests|headless|facebookexternalhit|lighthouse", re.I)
+
+def _is_bot():
+    """True for requests whose user-agent looks like a crawler, monitor or script. Those aren't counted as views."""
+    ua = request.headers.get("User-Agent", "")
+    return (not ua) or bool(BOT_UA_RE.search(ua))
+
 @app.after_request
 def record_usage(resp):
     if request.headers.get('X-VM-Refresh'):
@@ -6108,6 +6115,8 @@ def record_usage(resp):
         if request.path.startswith(SKIP_PREFIXES):
             return resp
         if (session.get("username") or "").lower() in ADMIN_USERNAMES:
+            return resp
+        if _is_bot():
             return resp
         page = re.sub(r"/\d+", "/:id", request.path)[:80]
         day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -9426,6 +9435,8 @@ def record_place_view(resp):
         if not m:
             return resp
         if (session.get("username") or "").lower() in ADMIN_USERNAMES:
+            return resp
+        if _is_bot():
             return resp
         day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         db = get_db()
