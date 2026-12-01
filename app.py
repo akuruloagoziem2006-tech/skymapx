@@ -10450,7 +10450,42 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
     var la = lat * DEG, lo = lon * DEG;
     return new THREE.Vector3(r * Math.cos(la) * Math.cos(lo), r * Math.sin(la), -r * Math.cos(la) * Math.sin(lo));
   }
-  var sats = [], posAttr = null, pts = null, sunDir = null;
+  var sats = [], posAttr = null, pts = null, sunDir = null, planetMarks = [];
+  var PLANET_COLOURS = { Mercury: "#b5b2ac", Venus: "#f3e6b5", Mars: "#c1502e", Jupiter: "#d8b48a",
+    Saturn: "#e4d2a0", Uranus: "#b5e3e8", Neptune: "#3f5fc0" };
+  var kpEl = document.createElement("div");
+  kpEl.style.cssText = "position:fixed;top:56px;left:10px;z-index:2;background:rgba(8,12,20,.8);padding:6px 10px;border-radius:6px;color:#d9e2ef";
+  document.body.appendChild(kpEl);
+  function setPlanets(list) {
+    planetMarks.forEach(function (m) { scene.remove(m); });
+    planetMarks = [];
+    (list || []).forEach(function (pl) {
+      var c = document.createElement("canvas");
+      c.width = 256; c.height = 64;
+      var g = c.getContext("2d");
+      g.fillStyle = PLANET_COLOURS[pl.name] || "#e6edf7";
+      g.beginPath(); g.arc(20, 32, 10, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#e6edf7"; g.font = "28px sans-serif";
+      g.fillText(pl.name, 40, 42);
+      var tex = new THREE.CanvasTexture(c);
+      var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }));
+      sp.scale.set(0.6, 0.15, 1);
+      sp.userData.dir = [pl.x, pl.y, pl.z];
+      scene.add(sp);
+      planetMarks.push(sp);
+    });
+  }
+  function loadSpace() {
+    fetch("/api/space-now", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        setPlanets(d.planets);
+        kpEl.textContent = (d.kp !== null && d.kp !== undefined)
+          ? "Kp " + d.kp + " (" + (d.kp_level || "") + "). Planets are placed at their current directions from Earth."
+          : "Planets are placed at their current directions. Kp is not available right now.";
+      })
+      .catch(function () { kpEl.textContent = "Planet and Kp data could not be loaded."; });
+  }
   function build(d) {
     var list = (d.satellites || []).filter(function (s) { return s.tle1 && s.tle2; });
     sats = list.map(function (s) {
@@ -10516,17 +10551,52 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       var sg = satellite.eciToGeodetic({ x: sunDir[0] * 1.5e8, y: sunDir[1] * 1.5e8, z: sunDir[2] * 1.5e8 }, gmst);
       sunLight.position.copy(toVec(sg.latitude / DEG, sg.longitude / DEG, 10));
     }
+    for (var pi = 0; pi < planetMarks.length; pi++) {
+      var dir = planetMarks[pi].userData.dir;
+      var pg = satellite.eciToGeodetic({ x: dir[0] * 1.5e8, y: dir[1] * 1.5e8, z: dir[2] * 1.5e8 }, gmst);
+      planetMarks[pi].position.copy(toVec(pg.latitude / DEG, pg.longitude / DEG, 3));
+    }
     if (Date.now() - lastInteract > 4000) earth.rotation.y += 0.0005;
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }
   load();
+  loadSpace();
   setInterval(load, 5 * 60 * 1000);
+  setInterval(loadSpace, 15 * 60 * 1000);
   requestAnimationFrame(frame);
 })();
 </script>
 </body></html>
 """
+
+@app.route("/api/space-now")
+def api_space_now():
+    body = cache_get("space-now-v1", 900)
+    if body:
+        return Response(body, mimetype="application/json")
+    now = datetime.now(timezone.utc)
+    planets, kp = [], None
+    try:
+        eph = get_planet_kernel()
+        t = load.timescale().from_datetime(now)
+        earth = eph["earth"]
+        for name, kname, _inner in PLANET_EVENT_BODIES:
+            x, y, z = (float(c) for c in earth.at(t).observe(eph[kname]).position.km)
+            n = math.sqrt(x * x + y * y + z * z)
+            planets.append({"name": name, "x": x / n, "y": y / n, "z": z / n,
+                            "distance_au": round(n / KM_PER_AU, 2)})
+    except Exception as e:
+        print(f"space planets error: {e}", flush=True)
+    try:
+        kp = kp_status()
+    except Exception as e:
+        print(f"space kp error: {e}", flush=True)
+    data = {"time": now.isoformat(timespec="minutes"), "planets": planets,
+            "kp": kp.get("kp") if kp else None, "kp_level": kp.get("level") if kp else None}
+    out = json.dumps(data)
+    cache_put("space-now-v1", out)
+    return Response(out, mimetype="application/json")
 
 @app.route("/space")
 def space_now_page():
