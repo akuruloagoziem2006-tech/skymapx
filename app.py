@@ -10464,9 +10464,9 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
     var la = lat * DEG, lo = lon * DEG;
     return new THREE.Vector3(r * Math.cos(la) * Math.cos(lo), r * Math.sin(la), -r * Math.cos(la) * Math.sin(lo));
   }
-  var sats = [], posAttr = null, pts = null, sunDir = null, planetMarks = [];
-  var PLANET_COLOURS = { Mercury: "#b5b2ac", Venus: "#f3e6b5", Mars: "#c1502e", Jupiter: "#d8b48a",
-    Saturn: "#e4d2a0", Uranus: "#b5e3e8", Neptune: "#3f5fc0" };
+  var sats = [], satGroup = null, sunDir = null, planetMarks = [];
+  var PLANET_COLOURS = { Mercury: "#8C8580", Venus: "#E6C97A", Mars: "#C1502E", Jupiter: "#D8B48A",
+    Saturn: "#E4D2A0", Uranus: "#B5E3E8", Neptune: "#3F5FC0" };
   var kpEl = document.createElement("div");
   kpEl.id = "kpbox";
   document.body.appendChild(kpEl);
@@ -10494,29 +10494,87 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       .then(function (r) { return r.json(); })
       .then(function (d) {
         setPlanets(d.planets);
-        kpEl.textContent = (d.kp !== null && d.kp !== undefined)
-          ? "Kp " + d.kp + " (" + (d.kp_level || "") + "). Planets are placed at their current directions from Earth."
-          : "Planets are placed at their current directions. Kp is not available right now.";
+        var list = (d.planets || []).map(function (p) { return p.name + " " + p.distance_au + " AU"; }).join(" · ");
+        var kp = (d.kp !== null && d.kp !== undefined) ? "Kp " + d.kp + " (" + (d.kp_level || "") + "). " : "";
+        kpEl.textContent = kp + "Planets from Earth: " + list + ".";
       })
       .catch(function () { kpEl.textContent = "Planet and Kp data could not be loaded."; });
+  }
+  var texCache = {}, photoData = {}, photoTex = {};
+  var PHOTO_RULES = [["iss", /ISS|NAUKA|ZARYA/i], ["tiangong", /TIANHE|MENGTIAN|WENTIAN|TIANGONG|^CSS/i],
+    ["hubble", /HUBBLE|^HST/i], ["sentinel-2", /SENTINEL-2/i], ["landsat-8", /LANDSAT 8/i],
+    ["terra", /^TERRA/i], ["aqua", /^AQUA/i]];
+  function drawSatTex(kind) {
+    if (texCache[kind]) return texCache[kind];
+    var c = document.createElement("canvas"); c.width = 128; c.height = 128;
+    var g = c.getContext("2d");
+    g.translate(64, 64);
+    g.fillStyle = "#c9d6e8"; g.fillRect(-12, -12, 24, 24);
+    g.fillStyle = "#2f5f99";
+    g.strokeStyle = "#dfe7f2"; g.lineWidth = 2;
+    if (kind === "station") {
+      g.fillRect(-62, -16, 44, 32); g.fillRect(18, -16, 44, 32);
+      for (var k = -62; k < -18; k += 9) { g.beginPath(); g.moveTo(k, -16); g.lineTo(k, 16); g.stroke(); }
+      for (var k2 = 18; k2 < 62; k2 += 9) { g.beginPath(); g.moveTo(k2, -16); g.lineTo(k2, 16); g.stroke(); }
+      g.strokeStyle = "#e9e6dc"; g.lineWidth = 5;
+      g.beginPath(); g.moveTo(-18, 0); g.lineTo(18, 0); g.stroke();
+    } else {
+      g.fillRect(-56, -14, 36, 28); g.fillRect(20, -14, 36, 28);
+      g.strokeStyle = "#e9e6dc"; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(0, -12); g.lineTo(0, -38); g.stroke();
+      g.beginPath(); g.arc(0, -40, 7, 0, Math.PI * 2); g.stroke();
+    }
+    var t = new THREE.CanvasTexture(c);
+    texCache[kind] = t;
+    return t;
+  }
+  function photoTexFor(name) {
+    var key = null;
+    for (var i = 0; i < PHOTO_RULES.length; i++) {
+      if (PHOTO_RULES[i][1].test(name)) { key = PHOTO_RULES[i][0]; break; }
+    }
+    if (!key || !photoData[key]) return null;
+    if (!photoTex[key]) {
+      var l = new THREE.TextureLoader();
+      l.crossOrigin = "anonymous";
+      photoTex[key] = l.load(photoData[key].image);
+    }
+    return photoTex[key];
+  }
+  function matFor(o) {
+    var t = photoTexFor(o.name) || drawSatTex(o.kind);
+    return new THREE.SpriteMaterial({ map: t, depthTest: false });
   }
   function build(d) {
     var list = (d.satellites || []).filter(function (s) { return s.tle1 && s.tle2; });
     sats = list.map(function (s) {
-      return { name: s.name, rec: satellite.twoline2satrec(s.tle1, s.tle2), group: s.group || "" };
+      var station = /ISS|CSS|TIANHE|MENGTIAN|WENTIAN|SHENZHOU|TIANZHOU|PROGRESS/i.test(s.name);
+      return { name: s.name, rec: satellite.twoline2satrec(s.tle1, s.tle2), kind: station ? "station" : "craft", sprite: null };
     });
-    var n = sats.length, pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
-    for (var i = 0; i < n; i++) { col[i * 3] = 0.45; col[i * 3 + 1] = 0.9; col[i * 3 + 2] = 1; }
-    var g = new THREE.BufferGeometry();
-    posAttr = new THREE.BufferAttribute(pos, 3);
-    g.setAttribute("position", posAttr);
-    g.setAttribute("color", new THREE.BufferAttribute(col, 3));
-    if (pts) scene.remove(pts);
-    pts = new THREE.Points(g, new THREE.PointsMaterial({ size: 3, vertexColors: true, sizeAttenuation: false }));
-    scene.add(pts);
+    if (satGroup) scene.remove(satGroup);
+    satGroup = new THREE.Group();
+    sats.forEach(function (o) {
+      var sp = new THREE.Sprite(matFor(o));
+      var sz = o.kind === "station" ? 0.09 : 0.065;
+      sp.scale.set(sz, sz, 1);
+      o.sprite = sp;
+      satGroup.add(sp);
+    });
+    scene.add(satGroup);
     if (d.sun) sunDir = d.sun;
-    statusEl.textContent = n + " satellites, positions calculated in your browser from their orbit data. Snapshot " +
+    statusEl.textContent = sats.length + " satellites, positions calculated in your browser from their orbit data. Snapshot " +
       String(d.fetched_at || "").replace("T", " ").slice(0, 16) + " UTC.";
+  }
+  function loadPhotos() {
+    fetch("/api/sat_photos", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        photoData = d.photos || {};
+        sats.forEach(function (o) {
+          if (o.sprite && photoTexFor(o.name)) o.sprite.material = matFor(o);
+        });
+      })
+      .catch(function () {});
   }
   function load() {
     fetch("/api/globe", { cache: "no-store" })
@@ -10548,18 +10606,18 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
     var now = new Date();
     var gmst = satellite.gstime(now);
     // Earth is drawn in geodetic coordinates, so the satellites and the texture line up
-    if (posAttr) {
-      for (var i = 0; i < sats.length; i++) {
-        var pv = satellite.propagate(sats[i].rec, now);
-        if (pv && pv.position) {
-          var g = satellite.eciToGeodetic(pv.position, gmst);
-          var v = toVec(g.latitude / DEG, g.longitude / DEG, 1 + g.height / KM_EARTH);
-          posAttr.setXYZ(i, v.x, v.y, v.z);
-        } else {
-          posAttr.setXYZ(i, 0, 0, 0);
-        }
+    for (var i = 0; i < sats.length; i++) {
+      var sp = sats[i].sprite;
+      if (!sp) continue;
+      var pv = satellite.propagate(sats[i].rec, now);
+      if (pv && pv.position) {
+        var g = satellite.eciToGeodetic(pv.position, gmst);
+        var v = toVec(g.latitude / DEG, g.longitude / DEG, 1 + g.height / KM_EARTH);
+        sp.position.copy(v);
+        sp.visible = true;
+      } else {
+        sp.visible = false;
       }
-      posAttr.needsUpdate = true;
     }
     if (sunDir) {
       var sg = satellite.eciToGeodetic({ x: sunDir[0] * 1.5e8, y: sunDir[1] * 1.5e8, z: sunDir[2] * 1.5e8 }, gmst);
@@ -10575,6 +10633,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
     requestAnimationFrame(frame);
   }
   load();
+  loadPhotos();
   loadSpace();
   setInterval(load, 5 * 60 * 1000);
   setInterval(loadSpace, 15 * 60 * 1000);
