@@ -2549,19 +2549,6 @@ GLOBE_TEMPLATES = {"globe.html": """{% extends "base.html" %}
     });
   }
 
-  var photoReady = false;
-  (function loadBluePhoto() {
-    var img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = function () {
-      var g = baseCanvas.getContext("2d");
-      g.drawImage(img, 0, 0, W, H);
-      photoReady = true;
-      paintEarth();
-    };
-    img.onerror = function () {};
-    img.src = "https://unpkg.com/three-globe@2.31.0/example/img/earth-blue-marble.jpg";
-  })();
   function paintEarth() {
     earthCtx.drawImage(baseCanvas, 0, 0);
     countries.forEach(function (c) {
@@ -2658,7 +2645,7 @@ GLOBE_TEMPLATES = {"globe.html": """{% extends "base.html" %}
     paintEarth();
   }
 
-  var earthMat = new THREE.MeshPhongMaterial({ map: earthTex, shininess: 10 });
+  var earthMat = new THREE.MeshPhongMaterial({ map: earthTex, shininess: 14, specular: 0x335577 });
   var renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   wrap.appendChild(renderer.domElement);
