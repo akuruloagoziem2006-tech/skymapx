@@ -10480,7 +10480,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
 #rotate .icon{font-size:48px;display:block;margin-bottom:8px}
 #rotate button{margin-top:14px;background:#17202d;color:#d9e2ef;border:1px solid #2f3f5a;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}
 @media (max-width:600px) and (orientation:portrait){
-  #rotate.show{display:flex}
+  #rotate{display:flex}
 }
 </style></head><body>
 <canvas id="scene"></canvas>
