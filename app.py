@@ -2977,7 +2977,7 @@ GLOBE_TEMPLATES = {"globe.html": """{% extends "base.html" %}
 
   var target = new THREE.Vector3();
   var cam = new THREE.Vector3();
-  var camAz = 0.6, camEl = 0.35, camDist = 3.8;
+  var camAz = 0.6, camEl = 0.35, camDist = (window.innerWidth <= 700 ? 4.8 : 3.8);
   var dragging = false, lastX = 0, lastY = 0;
 
   function resize() {
@@ -3054,7 +3054,7 @@ GLOBE_TEMPLATES = {"globe.html": """{% extends "base.html" %}
     requestAnimationFrame(frame);
   }
 
-  var DEFAULT_VIEW = { az: 0.6, el: 0.35, dist: 3.8 };
+  var DEFAULT_VIEW = { az: 0.6, el: 0.35, dist: (window.innerWidth <= 700 ? 4.8 : 3.8) };
   window.addEventListener("error", function (e) {
     var box = document.getElementById("globe-status");
     if (box) box.textContent = "Globe script error: " + (e.message || "unknown") + " (line " + (e.lineno || "?") + ")";
