@@ -2980,9 +2980,14 @@ GLOBE_TEMPLATES = {"globe.html": """{% extends "base.html" %}
   var camAz = 0.6, camEl = 0.35, camDist = (window.innerWidth <= 700 ? 4.8 : 3.8);
   var dragging = false, lastX = 0, lastY = 0;
 
+  var sizeNote = document.createElement("p");
+  sizeNote.className = "meta";
+  sizeNote.style.fontSize = "11px";
+  wrap.parentNode.appendChild(sizeNote);
   function resize() {
     var w = wrap.clientWidth, h = wrap.clientHeight;
     renderer.setSize(w, h, false);
+    sizeNote.textContent = "debug: wrapper " + w + "x" + h + ", canvas " + renderer.domElement.clientWidth + "x" + renderer.domElement.clientHeight;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
   }
