@@ -254,7 +254,7 @@ def inject_globals():
 
 @app.before_request
 def check_csrf():
-    if request.method == "POST" and not request.path.startswith(("/api/cron/", "/api/event")):
+    if request.method == "POST" and not request.path.startswith(("/api/cron/", "/api/event", "/api/push/")):
         sent = request.form.get("csrf_token", "")
         expected = session.get("csrf", "")
         if not expected or not secrets.compare_digest(sent, expected):
@@ -5818,7 +5818,7 @@ ICON_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 </svg>"""
 
 SERVICE_WORKER = r"""
-const VERSION = "vemmsunj-v3";
+const VERSION = "vemmsunj-v4";
 const CACHEABLE = [
   /^\/$/,
   /^\/listings$/,
@@ -5881,6 +5881,26 @@ self.addEventListener("fetch", function (event) {
       })
   );
 });
+
+self.addEventListener("push", function (event) {
+  var data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: "VEMMSUNJ has an update." }; }
+  event.waitUntil(self.registration.showNotification(data.title || "VEMMSUNJ", {
+    body: data.body || "", icon: "/icon.svg", badge: "/icon.svg", data: { url: data.url || "/" }
+  }));
+});
+self.addEventListener("notificationclick", function (event) {
+  event.notification.close();
+  var target = (event.notification.data && event.notification.data.url) || "/";
+  event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].url.indexOf(self.location.origin) === 0 && "focus" in list[i]) {
+        return list[i].navigate(target).then(function () { return list[i].focus(); });
+      }
+    }
+    return self.clients.openWindow(target);
+  }));
+});
 """
 
 @app.route("/manifest.webmanifest")
@@ -5890,6 +5910,69 @@ def manifest():
 @app.route("/icon.svg")
 def icon():
     return Response(ICON_SVG, mimetype="image/svg+xml")
+
+# ---------- Push notifications: aurora and bright passes ----------
+PUSH_ALERTS = ("aurora", "pass")
+
+def ensure_push_schema():
+    db = get_db()
+    db.execute("CREATE TABLE IF NOT EXISTS push_subscriptions (endpoint TEXT PRIMARY KEY, p256dh TEXT NOT NULL, auth TEXT NOT NULL, place_id INTEGER NOT NULL, alerts TEXT NOT NULL, created_at TEXT NOT NULL)")
+    db.execute("CREATE TABLE IF NOT EXISTS push_log (endpoint TEXT NOT NULL, alert TEXT NOT NULL, day TEXT NOT NULL, PRIMARY KEY (endpoint, alert, day))")
+    db.commit()
+
+@app.route("/api/push/subscribe", methods=["POST"])
+def push_subscribe():
+    data = request.get_json(silent=True) or {}
+    sub = data.get("subscription") or {}
+    keys = sub.get("keys") or {}
+    endpoint = str(sub.get("endpoint") or "")
+    p256dh, auth = str(keys.get("p256dh") or ""), str(keys.get("auth") or "")
+    if not (endpoint.startswith("https://") and p256dh and auth) or len(endpoint) > 2000:
+        return jsonify({"error": "That subscription isn't valid. Try turning notifications on again."}), 400
+    try:
+        place_id = int(data.get("place_id") or 1)
+    except (TypeError, ValueError):
+        return jsonify({"error": "Choose a place."}), 400
+    alerts = [a for a in (data.get("alerts") or []) if a in PUSH_ALERTS]
+    if not alerts:
+        return jsonify({"error": "Choose at least one kind of alert."}), 400
+    ensure_push_schema()
+    db = get_db()
+    db.execute("DELETE FROM push_subscriptions WHERE endpoint = ?", (endpoint,))
+    db.execute("INSERT INTO push_subscriptions (endpoint, p256dh, auth, place_id, alerts, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+               (endpoint, p256dh, auth, place_id, ",".join(alerts), _now_iso()))
+    db.commit()
+    return jsonify({"ok": True})
+
+@app.route("/api/push/unsubscribe", methods=["POST"])
+def push_unsubscribe():
+    data = request.get_json(silent=True) or {}
+    endpoint = str(data.get("endpoint") or "")
+    if endpoint:
+        ensure_push_schema()
+        db = get_db()
+        db.execute("DELETE FROM push_subscriptions WHERE endpoint = ?", (endpoint,))
+        db.commit()
+    return jsonify({"ok": True})
+
+@app.route("/notify")
+def notify_page():
+    rows = get_db().execute("SELECT id, name FROM listings ORDER BY name").fetchall()
+    opts = "".join('<option value="%d">%s</option>' % (r["id"], escape(r["name"])) for r in rows)
+    key = os.environ.get("VAPID_PUBLIC_KEY", "")
+    html = ('{% extends "base.html" %}{% block content %}'
+            '<h1>Notifications</h1>'
+            '<p class="meta">Get a browser notification when Kp reaches 5 (aurora possible), or when a bright satellite passes over your chosen place within the hour. At most one of each kind per day. On iPhone, add VEMMSUNJ to your home screen first (iOS 16.4 or later).</p>'
+            '<label for="push-place">Place</label><select id="push-place">' + opts + '</select>'
+            '<p><label><input type="checkbox" id="push-aurora" checked> Aurora possible (Kp 5 or higher)</label></p>'
+            '<p><label><input type="checkbox" id="push-pass" checked> Bright satellite pass (peak 40 degrees or higher)</label></p>'
+            '<p><button class="btn" id="push-on" type="button">Turn on notifications</button> '
+            '<button class="btn quiet" id="push-off" type="button">Turn off</button></p>'
+            '<p class="meta" id="push-status" role="status" aria-live="polite"></p>'
+            '<script>window.VM_PUSH_KEY = ' + json.dumps(key) + ';</script>'
+            '<script src="/static/notify.js"></script>'
+            '{% endblock %}')
+    return render_template_string(html, title="Notifications", section="")
 
 @app.route("/sw.js")
 def service_worker():
