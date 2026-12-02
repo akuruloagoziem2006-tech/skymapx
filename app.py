@@ -9741,11 +9741,41 @@ HOME_NEW_TEMPLATES = {"home.html": """{% extends "base.html" %}
   <p class="hero-lede">Explore the night sky. Track satellites. Discover the universe.</p>
   <p class="meta">Find observing places, see tonight's passes and planets, and record what you see.</p>
   <div class="actions">
-    <a class="btn" href="/listings">Explore places</a>
+    <a class="btn" href="/space">Open Space now</a>
+    <a class="btn quiet" href="/listings">Explore places</a>
     <a class="btn quiet" href="/map">Open map</a>
     <a class="btn quiet" href="/posts">Log a sighting</a>
   </div>
 </section>
+
+<section class="home-wide" aria-labelledby="space-now-title" style="margin:1rem 0">
+  <h2 id="space-now-title">Space now</h2>
+  <p class="meta" id="space-now-kp">Loading what's happening in space...</p>
+  <ul id="space-now-list" style="margin:.4rem 0 .6rem 1.1rem;padding:0"></ul>
+  <p><a class="btn" href="/space">Open the live space view</a></p>
+</section>
+<script>
+(function () {
+  fetch("/api/space-summary", { cache: "no-store" })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var kp = document.getElementById("space-now-kp");
+      kp.textContent = d.kp_level ? "Geomagnetic activity is " + d.kp_level + " (Kp " + d.kp + ")." : "Space weather isn't available right now.";
+      var list = document.getElementById("space-now-list");
+      (d.attention || []).slice(0, 4).forEach(function (it) {
+        var li = document.createElement("li");
+        var a = document.createElement("a");
+        a.href = it.link; a.textContent = it.title;
+        li.appendChild(a);
+        li.appendChild(document.createTextNode(" – " + it.detail));
+        list.appendChild(li);
+      });
+    })
+    .catch(function () {
+      document.getElementById("space-now-kp").textContent = "Space summary isn't available right now.";
+    });
+})();
+</script>
 
 {% if sky %}
 <div class="home-grid">
