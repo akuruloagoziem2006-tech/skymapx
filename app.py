@@ -10421,11 +10421,22 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
   #dock{left:auto;right:14px;bottom:50px;width:480px;font-size:12px;max-height:40vh}
   #bar{left:14px;right:14px;bottom:12px;font-size:13px}
 }
+#summary{top:44px;left:6px;right:6px;z-index:3;font-size:12px;max-height:auto}
+#summary.open{max-height:55vh;overflow:auto}
+#sumbody{display:none;margin-top:6px}
+#summary.open #sumbody{display:block}
+#sumtoggle{background:#17202d;color:#d9e2ef;border:1px solid #2f3f5a;border-radius:5px;padding:4px 8px;font:inherit;cursor:pointer;width:100%;text-align:left}
+#kp{top:84px}
+@media (min-width:601px){
+  #summary{top:56px;left:14px;right:auto;width:340px;font-size:13px}
+  #summary.open{max-height:60vh}
+  #kp{top:12px}
+}
 </style></head><body>
 <canvas id="scene"></canvas>
 <div id="top" class="box"><strong>Space now</strong> &middot; <a href="/globe">globe</a><a href="/space-weather">space weather</a><a href="/">home</a></div>
 <div id="kp" class="box">Loading planets and Kp...</div>
-<div id="summary" class="box" style="display:none"><strong>What's happening now</strong><div id="sumtext"></div><strong style="display:block;margin-top:6px">What deserves your attention</strong><ul id="sumlist" style="margin:4px 0 0 16px;padding:0;font-size:12px"></ul></div>
+<div id="summary" class="box"><button id="sumtoggle" type="button">What's happening now ▾</button><div id="sumbody"><div id="sumtext"></div><strong style="display:block;margin-top:6px">What deserves your attention</strong><ul id="sumlist" style="margin:4px 0 0 16px;padding:0;font-size:12px"></ul></div></div>
 <div id="info" class="box"><button id="close" style="float:right">Close</button><h3 id="iname"></h3><div id="irows"></div></div>
 <div id="dock" class="box"></div>
 <div id="bar" class="box">Loading satellite positions...</div>
@@ -10735,9 +10746,9 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
     list.forEach(function (m, i) {
       var o = m.orbit;
       var rr = sr * (2.6 + 1.2 * Math.log10(o.a_km / pk));
-      var size = name === "Earth" ? 0.07 : 0.04;
+      var size = name === "Earth" ? 0.1 : 0.04;
       var icy = !(name === "Earth" || name === "Mars" || name === "Mercury" || name === "Venus" || name === "Moon");
-      var dot = new THREE.Sprite(new THREE.SpriteMaterial({ map: moonTex(icy && o.a_km > 300000), depthTest: true }));
+      var dot = new THREE.Sprite(new THREE.SpriteMaterial({ map: moonTex(icy && o.a_km > 300000), depthTest: false }));
       dot.scale.set(size, size, 1);
       dot.userData = { kind: "moon", name: prettyMoon(m.name), parent: name, body: body, rr: rr,
         period: o.period_days, sign: o.retrograde ? -1 : 1, phase: i * 2.399, aKm: o.a_km, retro: o.retrograde };
@@ -10754,6 +10765,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
         });
         moonsLoaded = true;
         attachMoons(earth);
+        if (!selected) showMoonRings(earth);
         planetList.forEach(attachMoons);
       })
       .catch(function () {});
@@ -10880,6 +10892,9 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       .then(function (d) { photoData = d.photos || {}; applyPhotos(); })
       .catch(function () {});
   }
+  document.getElementById("sumtoggle").addEventListener("click", function () {
+    document.getElementById("summary").classList.toggle("open");
+  });
   var snapEl = null;
   function ageText(iso) {
     var t = Date.parse(iso);
