@@ -10475,6 +10475,13 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
   #summary.open{max-height:60vh}
   #kp{top:12px}
 }
+#rotate{display:none;position:fixed;inset:0;z-index:9;background:rgba(3,5,10,.92);color:#d9e2ef;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box;font-size:16px;line-height:1.5}
+#rotate .card{max-width:320px}
+#rotate .icon{font-size:48px;display:block;margin-bottom:8px}
+#rotate button{margin-top:14px;background:#17202d;color:#d9e2ef;border:1px solid #2f3f5a;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}
+@media (max-width:600px) and (orientation:portrait){
+  #rotate.show{display:flex}
+}
 </style></head><body>
 <canvas id="scene"></canvas>
 <div id="top" class="box"><strong>Space now</strong> &middot; <a href="/globe">globe</a><a href="/space-weather">space weather</a><a href="/">home</a></div>
@@ -10483,6 +10490,14 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
 <div id="info" class="box"><button id="close" style="float:right">Close</button><h3 id="iname"></h3><div id="irows"></div></div>
 <div id="dock" class="box"></div>
 <div id="bar" class="box">Loading satellite positions...</div>
+<div id="rotate" role="dialog" aria-label="Rotate your phone">
+  <div class="card">
+    <span class="icon">&#8635;</span>
+    <strong>Turn your phone sideways</strong>
+    <p>Space now shows much more of the sky in landscape. Rotate your phone to see the full view.</p>
+    <button id="rotate-close" type="button">Continue in portrait</button>
+  </div>
+</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/satellite.js@4.1.4/dist/satellite.min.js"></script>
 <script>
@@ -10934,6 +10949,14 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       .then(function (r) { return r.json(); })
       .then(function (d) { photoData = d.photos || {}; applyPhotos(); })
       .catch(function () {});
+  }
+  var rotateEl = document.getElementById("rotate");
+  if (rotateEl) {
+    rotateEl.classList.add("show-if-portrait");
+    document.getElementById("rotate-close").addEventListener("click", function () {
+      rotateEl.classList.remove("show");
+      rotateEl.style.display = "none";
+    });
   }
   document.getElementById("sumtoggle").addEventListener("click", function () {
     document.getElementById("summary").classList.toggle("open");
