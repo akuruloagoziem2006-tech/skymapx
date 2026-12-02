@@ -1031,6 +1031,7 @@ main .btn { min-height: 2.6rem; }
 }
 /* Globe: a full square up to 900px tall, so it never grows past the screen */
 .globe-full .globe-wrap { height: min(100vw, 80vh, 900px) !important; }
+@media (max-width: 700px) { .globe-full .globe-wrap { height: auto !important; min-height: 0 !important; max-height: none !important; aspect-ratio: 1 / 1; width: 100% !important; } .globe-full .globe-wrap canvas { width: 100% !important; height: 100% !important; } }
 /* Map and Aurora: keep the map a comfortable height on tall, wide screens */
 #map { height: min(68vh, 760px); }
 /* Compass sky view: height follows the screen, and the drawing keeps its proportion */
