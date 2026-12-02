@@ -10425,6 +10425,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
 <canvas id="scene"></canvas>
 <div id="top" class="box"><strong>Space now</strong> &middot; <a href="/globe">globe</a><a href="/space-weather">space weather</a><a href="/">home</a></div>
 <div id="kp" class="box">Loading planets and Kp...</div>
+<div id="summary" class="box" style="display:none"><strong>What's happening now</strong><div id="sumtext"></div><strong style="display:block;margin-top:6px">What deserves your attention</strong><ul id="sumlist" style="margin:4px 0 0 16px;padding:0;font-size:12px"></ul></div>
 <div id="info" class="box"><button id="close" style="float:right">Close</button><h3 id="iname"></h3><div id="irows"></div></div>
 <div id="dock" class="box"></div>
 <div id="bar" class="box">Loading satellite positions...</div>
@@ -10879,6 +10880,43 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       .then(function (d) { photoData = d.photos || {}; applyPhotos(); })
       .catch(function () {});
   }
+  var snapEl = null;
+  function ageText(iso) {
+    var t = Date.parse(iso);
+    if (isNaN(t)) return "";
+    var m = Math.round((Date.now() - t) / 60000);
+    if (m < 1) return "updated just now";
+    if (m < 60) return "updated " + m + " min ago";
+    return "updated " + Math.round(m / 60) + " h ago";
+  }
+  function loadSummary() {
+    fetch("/api/space-summary", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var box = document.getElementById("summary");
+        box.style.display = "block";
+        document.getElementById("sumtext").textContent = d.kp_level
+          ? "Geomagnetic activity is " + d.kp_level + " (Kp " + d.kp + ")."
+          : "Space weather isn't available right now.";
+        var list = document.getElementById("sumlist");
+        list.textContent = "";
+        (d.attention || []).forEach(function (it) {
+          var li = document.createElement("li");
+          var a = document.createElement("a");
+          a.href = it.link; a.textContent = it.title;
+          a.style.color = "#8fb0cf";
+          li.appendChild(a);
+          li.appendChild(document.createTextNode(" – " + it.detail));
+          list.appendChild(li);
+        });
+        if (!list.children.length) {
+          var empty = document.createElement("li");
+          empty.textContent = "Nothing notable in the next few days.";
+          list.appendChild(empty);
+        }
+      })
+      .catch(function () {});
+  }
   function loadSpace() {
     fetch("/api/space-now", { cache: "no-store" })
       .then(function (r) { return r.json(); })
@@ -10887,6 +10925,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
         var list = (d.planets || []).map(function (p) { return p.name + " " + p.distance_au + " AU"; }).join(", ");
         var kp = (d.kp !== null && d.kp !== undefined) ? "Kp " + d.kp + " (" + (d.kp_level || "") + "). " : "";
         kpEl.textContent = kp + "Planets from Earth: " + list + ".";
+        if (d.time) { barEl.textContent = barEl.textContent.replace(/ Snapshot [^.]*\. /, " Snapshot " + ageText(d.time) + ". "); }
       })
       .catch(function () { kpEl.textContent = "Planet and Kp data could not be loaded."; });
   }
@@ -11006,6 +11045,8 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
   loadGlobe();
   loadPhotos();
   loadSpace();
+  loadSummary();
+  setInterval(loadSummary, 15 * 60 * 1000);
   loadMoons();
   rebuildDock();
   setInterval(loadGlobe, 5 * 60 * 1000);
@@ -11042,6 +11083,52 @@ def api_space_now():
             "kp": kp.get("kp") if kp else None, "kp_level": kp.get("level") if kp else None}
     out = json.dumps(data)
     cache_put("space-now-v1", out)
+    return Response(out, mimetype="application/json")
+
+@app.route("/api/space-summary")
+def api_space_summary():
+    body = cache_get("space-summary-v1", 900)
+    if body:
+        return Response(body, mimetype="application/json")
+    now = datetime.now(timezone.utc)
+    items = []
+    kp = None
+    try:
+        kp = kp_status()
+    except Exception as e:
+        print(f"summary kp error: {e}", flush=True)
+    if kp:
+        items.append({"kind": "space weather", "title": f"Geomagnetic activity: {kp['level']}",
+                      "detail": f"Planetary Kp {kp['kp']}. Kp 5 and above can bring aurora to lower latitudes.",
+                      "link": "/aurora"})
+    try:
+        events = planet_events(now)
+    except Exception as e:
+        print(f"summary planet error: {e}", flush=True)
+        events = []
+    for e in events[:3]:
+        items.append({"kind": "planets", "title": f"{e['planet']}: {e['event']}",
+                      "detail": e["date"], "link": "/planets"})
+    try:
+        showers = upcoming_showers(now)
+    except Exception as e:
+        print(f"summary shower error: {e}", flush=True)
+        showers = []
+    for m in showers[:2]:
+        items.append({"kind": "meteors", "title": f"{m['name']} peak", "detail": m["when"],
+                      "link": "/calendar"})
+    try:
+        eclipses = eclipse_list()
+    except Exception as e:
+        print(f"summary eclipse error: {e}", flush=True)
+        eclipses = []
+    for ec in eclipses[:1]:
+        items.append({"kind": "eclipses", "title": ec["name"], "detail": ec["when"], "link": "/calendar"})
+    data = {"time": now.isoformat(timespec="minutes"),
+            "kp": kp["kp"] if kp else None, "kp_level": kp["level"] if kp else None,
+            "attention": items}
+    out = json.dumps(data)
+    cache_put("space-summary-v1", out)
     return Response(out, mimetype="application/json")
 
 @app.route("/space")
