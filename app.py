@@ -10994,7 +10994,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
         var list = (d.planets || []).map(function (p) { return p.name + " " + p.distance_au + " AU"; }).join(", ");
         var kp = (d.kp !== null && d.kp !== undefined) ? "Kp " + d.kp + " (" + (d.kp_level || "") + "). " : "";
         kpEl.textContent = kp + "Planets from Earth: " + list + ".";
-        if (d.time) { barEl.textContent = barEl.textContent.replace(/ Snapshot [^.]*\. /, " Snapshot " + ageText(d.time) + ". "); }
+        if (d.time) { barEl.textContent = barEl.textContent.replace(/ Snapshot [^.]*\\. /, " Snapshot " + ageText(d.time) + ". "); }
       })
       .catch(function () { kpEl.textContent = "Planet and Kp data could not be loaded."; });
   }
