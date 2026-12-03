@@ -11220,7 +11220,61 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
   requestAnimationFrame(frame);
 })();
 </script>
-</body></html>
+<div id="fresh" style="position:fixed;left:6px;right:6px;bottom:58px;z-index:2;background:rgba(8,12,20,.86);border-radius:8px;padding:5px 9px;font-size:11px;line-height:1.35;color:#9fb0c4;max-height:14vh;overflow:auto;box-sizing:border-box">
+<div id="fresh-planets">Planets: checking...</div>
+<div id="fresh-sats">Satellites: checking...</div>
+<div id="fresh-events">Attention list: checking...</div>
+</div>
+<script>
+(function () {
+  function age(iso) {
+    var t = Date.parse(iso);
+    if (isNaN(t)) { return "time unknown"; }
+    var m = Math.round((Date.now() - t) / 60000);
+    if (m < 1) { return "just now"; }
+    if (m < 60) { return m + " min ago"; }
+    return Math.round(m / 60) + " h ago";
+  }
+  function row(id, text) {
+    var el = document.getElementById(id);
+    if (el) { el.textContent = text; }
+  }
+  function refresh() {
+    fetch("/api/space-now", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.planets || !d.planets.length) {
+          row("fresh-planets", "Planets: unavailable right now. Positions and Kp could not be calculated.");
+          return;
+        }
+        row("fresh-planets", "Planets: LIVE calculation from NASA DE421, made " + age(d.time) +
+          ". Kp is NOAA's latest value, cached up to 15 min.");
+      })
+      .catch(function () { row("fresh-planets", "Planets: unavailable right now."); });
+    fetch("/api/globe", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.error || !d.satellites) {
+          row("fresh-sats", "Satellites: unavailable. Orbit data could not be loaded.");
+          return;
+        }
+        row("fresh-sats", "Satellites: positions calculated in your browser from orbit data (TLE). " +
+          "Orbit snapshot taken " + age(d.fetched_at) + ". Between snapshots, positions come from the orbit model, not new measurements.");
+      })
+      .catch(function () { row("fresh-sats", "Satellites: unavailable right now."); });
+    fetch("/api/space-summary", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        row("fresh-events", "Attention list: PREDICTIONS (dates of events and peaks, not live readings). Built " +
+          age(d.time) + ".");
+      })
+      .catch(function () { row("fresh-events", "Attention list: unavailable right now."); });
+  }
+  refresh();
+  setInterval(refresh, 5 * 60 * 1000);
+})();
+</script>
+tml>
 """
 
 @app.route("/api/space-now")
