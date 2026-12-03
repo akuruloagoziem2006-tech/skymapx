@@ -34,6 +34,21 @@ def parse_time(text):
     return t if t.tzinfo else t.replace(tzinfo=dt.timezone.utc)
 
 
+def send_test(cur, subs):
+    """One fixed message to every subscriber, ignoring the rules. Run by hand only."""
+    sent = failed = 0
+    for endpoint, p256dh, auth, place_id, alerts in subs:
+        try:
+            webpush(subscription_info={"endpoint": endpoint, "keys": {"p256dh": p256dh, "auth": auth}},
+                    data=json.dumps({"title": "VEMMSUNJ test", "body": "Notifications are working.", "url": "/notify"}),
+                    vapid_private_key=os.environ["VAPID_PRIVATE_KEY"], vapid_claims=dict(CLAIMS))
+            sent += 1
+        except WebPushException as e:
+            failed += 1
+            print("push failed", getattr(e.response, "status_code", None), flush=True)
+    print(f"test: sent {sent}, failed {failed}", flush=True)
+
+
 def main():
     db = connect()
     cur = db.cursor()
@@ -44,6 +59,10 @@ def main():
     db.commit()
     cur.execute("SELECT endpoint, p256dh, auth, place_id, alerts FROM push_subscriptions")
     subs = cur.fetchall()
+    if os.environ.get("PUSH_TEST") == "1":
+        send_test(cur, subs)
+        db.close()
+        return
     if not subs:
         print("no subscribers", flush=True)
         db.close()
