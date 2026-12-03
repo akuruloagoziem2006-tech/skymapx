@@ -5974,6 +5974,19 @@ def notify_page():
             '{% endblock %}')
     return render_template_string(html, title="Notifications", section="")
 
+@app.route("/api/push/alerts", methods=["POST"])
+def push_alerts_update():
+    data = request.get_json(silent=True) or {}
+    endpoint = str(data.get("endpoint") or "")
+    alerts = [a for a in (data.get("alerts") or []) if a in PUSH_ALERTS]
+    if not endpoint or not alerts:
+        return jsonify({"error": "Choose at least one kind of alert, or press Turn off."}), 400
+    ensure_push_schema()
+    db = get_db()
+    db.execute("UPDATE push_subscriptions SET alerts = ? WHERE endpoint = ?", (",".join(alerts), endpoint))
+    db.commit()
+    return jsonify({"ok": True})
+
 @app.route("/sw.js")
 def service_worker():
     res = Response(SERVICE_WORKER, mimetype="application/javascript")

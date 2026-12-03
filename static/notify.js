@@ -56,6 +56,26 @@
       });
     });
   });
+  function saveAlerts() {
+    if (!("serviceWorker" in navigator)) { return; }
+    navigator.serviceWorker.ready.then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (sub) {
+        if (!sub) { return; }
+        var alerts = chosen();
+        if (!alerts.length) { out.textContent = "Choose at least one kind of alert, or press Turn off."; return; }
+        return fetch("/api/push/alerts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ endpoint: sub.endpoint, alerts: alerts })
+        }).then(function (r) {
+          out.textContent = r.ok ? "Alert choices saved." : "Couldn't save your choices. Try again.";
+        });
+      });
+    });
+  }
+  ["push-aurora", "push-pass"].forEach(function (id) {
+    document.getElementById(id).addEventListener("change", saveAlerts);
+  });
   document.getElementById("push-off").addEventListener("click", function () {
     if (!("serviceWorker" in navigator)) { return; }
     navigator.serviceWorker.ready.then(function (reg) {
