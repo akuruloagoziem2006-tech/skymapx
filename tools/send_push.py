@@ -19,7 +19,11 @@ PASS_WINDOW = dt.timedelta(minutes=60)
 
 def load_vapid():
     """Accept the private key as the PEM file from `vapid --gen`, or as the raw base64 form."""
+    import base64
     from py_vapid import Vapid
+    b64 = os.environ.get("VAPID_PRIVATE_KEY_B64", "").strip()
+    if b64:
+        return Vapid.from_pem(base64.b64decode(b64))
     key = os.environ["VAPID_PRIVATE_KEY"].strip()
     if "BEGIN" in key:
         return Vapid.from_pem(key.encode())
