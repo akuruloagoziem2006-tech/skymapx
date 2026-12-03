@@ -17,6 +17,15 @@ MIN_PEAK = 40.0
 PASS_WINDOW = dt.timedelta(minutes=60)
 
 
+def load_vapid():
+    """Accept the private key as the PEM file from `vapid --gen`, or as the raw base64 form."""
+    from py_vapid import Vapid
+    key = os.environ["VAPID_PRIVATE_KEY"].strip()
+    if "BEGIN" in key:
+        return Vapid.from_pem(key.encode())
+    return Vapid.from_string(key)
+
+
 def connect():
     u = urlparse(os.environ["DATABASE_URL"])
     return pg8000.dbapi.connect(user=unquote(u.username), password=unquote(u.password), host=u.hostname,
@@ -41,7 +50,7 @@ def send_test(cur, subs):
         try:
             webpush(subscription_info={"endpoint": endpoint, "keys": {"p256dh": p256dh, "auth": auth}},
                     data=json.dumps({"title": "VEMMSUNJ test", "body": "Notifications are working.", "url": "/notify"}),
-                    vapid_private_key=os.environ["VAPID_PRIVATE_KEY"], vapid_claims=dict(CLAIMS))
+                    vapid_private_key=load_vapid(), vapid_claims=dict(CLAIMS))
             sent += 1
         except WebPushException as e:
             failed += 1
@@ -107,7 +116,7 @@ def main():
             try:
                 webpush(subscription_info={"endpoint": endpoint, "keys": {"p256dh": p256dh, "auth": auth}},
                         data=json.dumps({"title": title, "body": body, "url": url}),
-                        vapid_private_key=os.environ["VAPID_PRIVATE_KEY"], vapid_claims=dict(CLAIMS))
+                        vapid_private_key=load_vapid(), vapid_claims=dict(CLAIMS))
                 cur.execute("INSERT INTO push_log (endpoint, alert, day) VALUES (%s, %s, %s)", (endpoint, kind, today))
                 sent += 1
             except WebPushException as e:
