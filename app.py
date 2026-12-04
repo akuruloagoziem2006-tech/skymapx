@@ -11270,6 +11270,15 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       })
       .catch(function () { row("fresh-events", "Attention list: unavailable right now."); });
   }
+  function placeAboveDock() {
+    var fresh = document.getElementById("fresh");
+    var dock = document.getElementById("dock");
+    if (!fresh || !dock) { return; }
+    var h = dock.getBoundingClientRect().height;
+    fresh.style.bottom = (h + 12) + "px";
+  }
+  window.addEventListener("resize", placeAboveDock);
+  setTimeout(placeAboveDock, 300);
   document.getElementById("fresh-toggle").addEventListener("click", function () {
     var b = document.getElementById("fresh-body");
     b.style.display = b.style.display === "block" ? "none" : "block";
