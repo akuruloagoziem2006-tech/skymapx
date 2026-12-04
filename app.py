@@ -11248,7 +11248,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
           return;
         }
         row("fresh-planets", "Planets: LIVE calculation from NASA DE421, made " + age(d.time) +
-          ". Kp is NOAA's latest value, cached up to 15 min.");
+          ". Kp reading from NOAA, " + (d.kp_time ? age(d.kp_time) : "time unknown") + ".");
       })
       .catch(function () { row("fresh-planets", "Planets: unavailable right now."); });
     fetch("/api/globe", { cache: "no-store" })
@@ -11300,7 +11300,7 @@ def api_space_now():
     except Exception as e:
         print(f"space kp error: {e}", flush=True)
     data = {"time": now.isoformat(timespec="minutes"), "planets": planets,
-            "kp": kp.get("kp") if kp else None, "kp_level": kp.get("level") if kp else None}
+            "kp": kp.get("kp") if kp else None, "kp_level": kp.get("level") if kp else None, "kp_time": kp.get("time") if kp else None}
     out = json.dumps(data)
     cache_put("space-now-v1", out)
     return Response(out, mimetype="application/json")
