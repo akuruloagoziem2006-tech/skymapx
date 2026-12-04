@@ -11220,7 +11220,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
   requestAnimationFrame(frame);
 })();
 </script>
-<div id="fresh" style="position:fixed;left:6px;right:6px;top:auto;bottom:58px;z-index:2;font-size:11px;line-height:1.35;color:#9fb0c4;box-sizing:border-box"><button id="fresh-toggle" type="button" style="width:100%;text-align:left;background:rgba(8,12,20,.86);color:#9fb0c4;border:1px solid #2f3f5a;border-radius:6px;padding:3px 8px;font:inherit;cursor:pointer">Data freshness ▾</button><div id="fresh-body" style="display:none;margin-top:4px;background:rgba(8,12,20,.9);border-radius:8px;padding:5px 9px;max-height:30vh;overflow:auto">
+<div id="fresh" style="position:fixed;left:6px;right:6px;top:240px;bottom:auto;z-index:2;font-size:11px;line-height:1.35;color:#9fb0c4;box-sizing:border-box"><button id="fresh-toggle" type="button" style="width:100%;text-align:left;background:rgba(8,12,20,.86);color:#9fb0c4;border:1px solid #2f3f5a;border-radius:6px;padding:3px 8px;font:inherit;cursor:pointer">Data freshness ▾</button><div id="fresh-body" style="display:none;margin-top:4px;background:rgba(8,12,20,.9);border-radius:8px;padding:5px 9px;max-height:30vh;overflow:auto">
 <div id="fresh-planets">Planets: checking...</div>
 <div id="fresh-sats">Satellites: checking...</div>
 <div id="fresh-events">Attention list: checking...</div>
@@ -11272,10 +11272,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
   }
   function placeAboveDock() {
     var fresh = document.getElementById("fresh");
-    var dock = document.getElementById("dock");
-    if (!fresh || !dock) { return; }
-    var h = dock.getBoundingClientRect().height;
-    fresh.style.bottom = (h + 12) + "px";
+    if (fresh) { fresh.style.bottom = "auto"; fresh.style.top = "240px"; }
   }
   window.addEventListener("resize", placeAboveDock);
   setTimeout(placeAboveDock, 300);
