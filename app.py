@@ -11293,41 +11293,50 @@ def api_space_summary():
         return Response(body, mimetype="application/json")
     now = datetime.now(timezone.utc)
     items = []
+    sources = {}
     kp = None
     try:
         kp = kp_status()
+        sources["kp"] = {"ok": bool(kp), "time": (kp or {}).get("time")}
     except Exception as e:
         print(f"summary kp error: {e}", flush=True)
+        sources["kp"] = {"ok": False, "time": None}
     if kp:
         items.append({"kind": "space weather", "title": f"Geomagnetic activity: {kp['level']}",
                       "detail": f"Planetary Kp {kp['kp']}. Kp 5 and above can bring aurora to lower latitudes.",
                       "link": "/aurora"})
     try:
         events = planet_events(now)
+        sources["planets"] = {"ok": True, "time": now.isoformat(timespec="minutes")}
     except Exception as e:
         print(f"summary planet error: {e}", flush=True)
         events = []
+        sources["planets"] = {"ok": False, "time": None}
     for e in events[:3]:
         items.append({"kind": "planets", "title": f"{e['planet']}: {e['event']}",
                       "detail": e["date"], "link": "/planets"})
     try:
         showers = upcoming_showers(now)
+        sources["meteors"] = {"ok": True, "time": now.isoformat(timespec="minutes")}
     except Exception as e:
         print(f"summary shower error: {e}", flush=True)
         showers = []
+        sources["meteors"] = {"ok": False, "time": None}
     for m in showers[:2]:
         items.append({"kind": "meteors", "title": f"{m['name']} peak", "detail": m["when"],
                       "link": "/calendar"})
     try:
         eclipses = eclipse_list()
+        sources["eclipses"] = {"ok": True, "time": now.isoformat(timespec="minutes")}
     except Exception as e:
         print(f"summary eclipse error: {e}", flush=True)
         eclipses = []
+        sources["eclipses"] = {"ok": False, "time": None}
     for ec in eclipses[:1]:
         items.append({"kind": "eclipses", "title": ec["name"], "detail": ec["when"], "link": "/calendar"})
     data = {"time": now.isoformat(timespec="minutes"),
             "kp": kp["kp"] if kp else None, "kp_level": kp["level"] if kp else None,
-            "attention": items}
+            "attention": items, "sources": sources}
     out = json.dumps(data)
     cache_put("space-summary-v1", out)
     return Response(out, mimetype="application/json")
