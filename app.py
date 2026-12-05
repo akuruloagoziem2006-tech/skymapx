@@ -1636,6 +1636,35 @@ main h2[id], details[id] { scroll-margin-top: 1rem; }
 </script>
 <script>
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js"); }
+
+(function () {
+  var st = document.createElement("style");
+  st.textContent = "header.site{transition:transform .25s ease;will-change:transform}" +
+    "header.site.vm-hidden{transform:translateY(-100%)}";
+  document.head.appendChild(st);
+  var last = window.scrollY, ticking = false;
+  function keepOpen(header) {
+    if (header.contains(document.activeElement)) { return true; }
+    var panels = document.querySelectorAll(".menu-panel");
+    for (var i = 0; i < panels.length; i++) {
+      if (panels[i].offsetParent !== null) { return true; }
+    }
+    return false;
+  }
+  function update() {
+    ticking = false;
+    var header = document.querySelector("header.site");
+    if (!header) { return; }
+    var y = window.scrollY, dy = y - last;
+    last = y;
+    if (y < 80 || keepOpen(header)) { header.classList.remove("vm-hidden"); return; }
+    if (dy > 6) { header.classList.add("vm-hidden"); }
+    else if (dy < -6) { header.classList.remove("vm-hidden"); }
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
+  }, { passive: true });
+})();
 </script>
 </body>
 </html>
