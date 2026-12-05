@@ -11223,6 +11223,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
 <div id="fresh-planets">Planets: checking...</div>
 <div id="fresh-sats">Satellites: checking...</div>
 <div id="fresh-events">Attention list: checking...</div>
+<div style="margin-top:6px;padding-top:4px;border-top:1px solid #2f3f5a"><strong>Seasonal guide, December 2026</strong> (fixed dates, not live readings)<br>Geminids: peak on 13-14 December, one of the strongest showers of the year, best after 22:00 local time.<br>Winter solstice: 21 December, the shortest day in the northern hemisphere.<br>Europa Clipper: NASA reports Jupiter gives the spacecraft a gravity boost on its way to Europa.</div>
 </div></div>
 <script>
 (function () {
