@@ -24,8 +24,8 @@ EPOCH_JD = 2451545.0
 # planet: (barycentre ID, GM km^3/s^2, published moon total)
 PLANETS = {
     "Mars": (4, 42828.4, 2),
-    "Jupiter": (5, 126686534.0, 101),
-    "Saturn": (6, 37931187.0, 285),
+    "Jupiter": (5, 126686534.0, 115),
+    "Saturn": (6, 37931187.0, 293),
     "Uranus": (7, 5793939.0, 29),
     "Neptune": (8, 6836529.0, 16),
 }
