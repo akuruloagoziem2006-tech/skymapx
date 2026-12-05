@@ -10535,6 +10535,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
 <canvas id="scene"></canvas>
 <div id="top" class="box"><strong>Space now</strong> &middot; <a href="/globe">globe</a><a href="/space-weather">space weather</a><a href="/">home</a></div>
 <div id="kp" class="box">Loading planets and Kp...</div>
+<div id="explore-links" class="box" style="position:fixed;left:6px;right:6px;top:auto;bottom:6px;z-index:2;font-size:12px;padding:4px 8px"><strong>Explore:</strong> <a href="/tracker">Satellite tracker</a> · <a href="/planets">Planets</a> · <a href="/calendar">Calendar</a> · <a href="/posts">Sightings</a></div>
 <div id="summary" class="box"><button id="sumtoggle" type="button">What's happening now ▾</button><div id="sumbody"><div id="sumtext"></div><strong style="display:block;margin-top:6px">What deserves your attention</strong><ul id="sumlist" style="margin:4px 0 0 16px;padding:0;font-size:12px"></ul></div></div>
 <div id="info" class="box"><button id="close" style="float:right">Close</button><h3 id="iname"></h3><div id="irows"></div></div>
 <div id="dock" class="box"></div>
