@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-29T13:28+00:00",
+ "generated": "2026-12-05T14:24+00:00",
  "sources": [
   "JPL Planetary Satellite Mean Elements index (sep.html)",
   "JPL/NAIF satellite SPICE kernels (SPK)"
@@ -36,7 +36,7 @@
   },
   {
    "planet": "Jupiter",
-   "published": 101,
+   "published": 115,
    "count": 116,
    "with_orbit": 116,
    "moons": [
@@ -1204,7 +1204,7 @@
   },
   {
    "planet": "Saturn",
-   "published": 285,
+   "published": 293,
    "count": 291,
    "with_orbit": 291,
    "moons": [
