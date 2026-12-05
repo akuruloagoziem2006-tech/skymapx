@@ -170,6 +170,12 @@ SCHEMA = [
 
 SEED = [
     ("Griffith Observatory", "observatory", "2800 E Observatory Rd, Los Angeles, CA", 34.1184, -118.3004, "https://griffithobservatory.org"),
+    ("Indian Astronomical Observatory", "observatory", "Hanle, Ladakh, India (research site, about 4,500 m)", 32.78, 78.96, "https://www.iiap.res.in"),
+    ("Vainu Bappu Observatory", "observatory", "Kavalur, Tamil Nadu, India (research site)", 12.57, 78.82, "https://www.iiap.res.in"),
+    ("ARIES Nainital", "observatory", "Manora Peak, Nainital, Uttarakhand, India (research site)", 29.37, 79.45, "https://www.aries.res.in"),
+    ("GMRT Khodad", "observatory", "Khodad, Maharashtra, India (radio research site)", 19.10, 74.05, "https://www.ncra.tifr.res.in"),
+    ("Kodaikanal Solar Observatory", "observatory", "Kodaikanal, Tamil Nadu, India (research site)", 10.23, 77.46, "https://www.iiap.res.in"),
+    ("Ooty Radio Telescope", "observatory", "Ooty, Tamil Nadu, India (radio research site)", 11.39, 76.70, "https://www.ncra.tifr.res.in"),
     ("Kitt Peak National Observatory", "observatory", "Tucson, AZ", 31.9583, -111.5997, "https://noirlab.edu"),
     ("Lowell Observatory", "observatory", "1400 W Mars Hill Rd, Flagstaff, AZ", 35.1975, -111.6653, "https://lowell.edu"),
     ("Mauna Kea Observatories", "observatory", "Mauna Kea, Big Island, HI", 19.8207, -155.4681, "https://www.ifa.hawaii.edu"),
