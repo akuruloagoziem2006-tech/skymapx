@@ -5628,6 +5628,12 @@ METEOR_SHOWERS = [
     ("Geminids", 12, 14),
 ]
 
+# Solstices and equinoxes (UTC). Fixed by the Sun, so these are exact to the day.
+SOLSTICES = [
+    ("Winter solstice", 12, 21),
+    ("Summer solstice", 6, 21),
+]
+
 def upcoming_showers(now, days=60):
     found = []
     for name, month, day in METEOR_SHOWERS:
