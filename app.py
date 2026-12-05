@@ -2315,6 +2315,15 @@ CAL_TEMPLATES = {"calendar.html": """{% extends "base.html" %}
 {% else %}<tr><td colspan="3">No planet events in the next 60 days.</td></tr>
 {% endfor %}
 </tbody></table></div>
+<h2>Solstices</h2>
+<p class="meta">Exact to the day (UTC). The Sun's turning points: the shortest and longest days.</p>
+<div class="table-wrap"><table class="data">
+<thead><tr><th>Event</th><th>Date (UTC)</th></tr></thead>
+<tbody>
+{% for e in solstices %}<tr><td>{{ e['name'] }}</td><td>{{ e['when'] }}</td></tr>
+{% else %}<tr><td colspan="2">No solstice in the next year.</td></tr>
+{% endfor %}
+</tbody></table></div>
 <h2>Possible eclipses</h2>
 <p class="meta">Next 12 months. This is a simplified check, so it can miss an eclipse or list one that doesn't happen. Times are approximate, within about an hour. Check a published eclipse table before planning.</p>
 <div class="table-wrap"><table class="data">
@@ -5765,10 +5774,20 @@ def planet_events_ics():
     return Response("\r\n".join(lines), mimetype="text/calendar",
                     headers={"Content-Disposition": "attachment; filename=vemmsunj-planets.ics"})
 
+def upcoming_solstices(now, days=365):
+    found = []
+    for name, month, day in SOLSTICES:
+        for year in (now.year, now.year + 1):
+            when = datetime(year, month, day, tzinfo=timezone.utc)
+            if now <= when <= now + timedelta(days=days):
+                found.append({"name": name, "when": when.strftime("%a %d %b %Y")})
+    found.sort(key=lambda m: datetime.strptime(m["when"], "%a %d %b %Y"))
+    return found
+
 @app.route("/calendar")
 def calendar_page():
     now = datetime.now(timezone.utc)
-    return render_template("calendar.html", phases=moon_phase_events(), showers=upcoming_showers(now), eclipses=eclipse_list(), planets=planet_events(now), kp=kp_status(),
+    return render_template("calendar.html", phases=moon_phase_events(), showers=upcoming_showers(now), eclipses=eclipse_list(), solstices=upcoming_solstices(now), planets=planet_events(now), kp=kp_status(),
                            title="Calendar", section="calendar")
 
 # ---------- Offline support (installable app) ----------
