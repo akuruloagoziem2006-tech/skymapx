@@ -1911,21 +1911,6 @@ if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js"); 
 {% for p in items[:10] %}<tr><td>{{ p['satellite'] }}</td><td><time data-utc="{{ p['iso'] }}" data-utc-label="{{ p['start'] }} UTC">{{ p['start'] }} UTC</time></td><td>{{ p['peak'] }}°</td></tr>{% else %}<tr><td colspan="3">No passes in the next 24 hours.</td></tr>{% endfor %}
 </tbody></table></div>
 {% endif %}
-<h2>Sightings here</h2>
-<p><a class="btn quiet" href="/posts">Log a sighting</a></p>
-{% for s in here %}
-<article class="entry">
-  <div class="meta">
-    <strong>{{ s['author'] }}</strong>{% if s['author'] == 'VEMMSUNJ' %} · Example{% endif %}{% if s['author'] == 'VEMMSUNJ_BOT' %} · Automated, predicted passes not observations{% endif %}
-    · {{ s['created_at']|nice_time }}
-  </div>
-  <p>{{ s['body'] }}</p>
-  {% if s['ai_explanation'] %}<p class="note">{{ s['ai_explanation'] }}</p>{% endif %}
-  {% if s['has_image'] %}<img loading="lazy" src="/posts/{{ s['id'] }}/image.svg" alt="Schematic of satellite passes at {{ place['name'] }}" width="100%">{% endif %}
-</article>
-{% else %}
-<p class="meta">No sightings here yet. Be the first to log one.</p>
-{% endfor %}
 {% endblock %}
 """,
 
