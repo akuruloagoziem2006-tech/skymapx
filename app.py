@@ -11039,6 +11039,14 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
           li.appendChild(document.createTextNode(" – " + it.detail));
           list.appendChild(li);
         });
+        var names = { kp: "Space weather", planets: "Planet events", meteors: "Meteor peaks", eclipses: "Eclipses" };
+        var missing = Object.keys(d.sources || {}).filter(function (k) { return d.sources[k] && !d.sources[k].ok; });
+        if (missing.length) {
+          var note = document.createElement("li");
+          note.style.color = "#E8C27A";
+          note.textContent = "Not available right now: " + missing.map(function (k) { return names[k] || k; }).join(", ") + ". Try again in a few minutes.";
+          list.appendChild(note);
+        }
         if (!list.children.length) {
           var empty = document.createElement("li");
           empty.textContent = "Nothing notable in the next few days.";
