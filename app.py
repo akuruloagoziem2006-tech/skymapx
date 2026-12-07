@@ -11347,7 +11347,7 @@ def api_space_now():
             "kp": kp.get("kp") if kp else None, "kp_level": kp.get("level") if kp else None, "kp_time": kp.get("time") if kp else None}
     data["sources"] = {"planets": {"ok": bool(planets)}, "kp": {"ok": kp is not None}}
     out = json.dumps(data)
-    if planets:
+    if planets and kp is not None:
         cache_put("space-now-v2", out)
     return Response(out, mimetype="application/json")
 
