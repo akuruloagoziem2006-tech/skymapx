@@ -1507,7 +1507,7 @@ main h2[id], details[id] { scroll-margin-top: 1rem; }
   <i style="--c:#9FD8DF;--s:11px"></i>
   <i style="--c:#3E66C9;--s:11px"></i>
 </div>
-<main>{% block content %}{% endblock %}</main>
+<main{% if request.path == '/' %} class="home-page"{% endif %}>{% block content %}{% endblock %}</main>
 <footer class="site-footer">
   <div class="inner">
     <p><strong>VEMMSUNJ</strong> · Released under the MIT licence. <a href="/about">About</a> · <a href="/privacy">Privacy</a> · <a href="https://github.com/akuruloagoziem2006-tech/vemmsunj">GitHub</a> · <a href="https://github.com/akuruloagoziem2006-tech/vemmsunj/issues/new">Report a bug</a></p>
