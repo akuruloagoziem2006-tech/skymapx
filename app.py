@@ -1061,6 +1061,26 @@ main .btn { min-height: 2.6rem; }
 .hero-shade {
   background: linear-gradient(90deg, rgba(8,11,17,.92) 0%, rgba(8,11,17,.6) 55%, rgba(8,11,17,.3) 100%) !important;
 }
+/* Home hero, rebuilt: one full-bleed block at every width, scoped to the home page only. */
+main:has(> section.hero) { max-width: none !important; width: 100% !important; padding-left: 0 !important; padding-right: 0 !important; overflow: visible !important; }
+main:has(> section.hero) > *:not(.hero) { margin-left: 1.25rem !important; margin-right: 1.25rem !important; }
+main > section.hero {
+  box-sizing: border-box !important;
+  width: 100vw !important; max-width: 100vw !important;
+  margin: 0 0 1.5rem calc(50% - 50vw) !important;
+  border: 0 !important; border-radius: 0 !important;
+  background: #0a0d12 !important;
+  min-height: 420px !important; overflow: hidden !important;
+  padding: 3.5rem max(1.25rem, calc((100vw - 1280px) / 2 + 2.5rem)) 3rem !important;
+  display: flex !important; flex-direction: column !important; justify-content: center !important;
+}
+main > section.hero > *:not(.hero-slides):not(.hero-shade) { position: relative; z-index: 2; }
+main > section.hero .hero-slides { display: block !important; position: absolute !important; inset: 0 !important; z-index: 0 !important; }
+main > section.hero .hero-shade { display: block !important; position: absolute !important; inset: 0 !important; z-index: 1 !important;
+  background: linear-gradient(90deg, rgba(8,11,17,.92) 0%, rgba(8,11,17,.6) 55%, rgba(8,11,17,.3) 100%) !important; }
+@media (max-width: 700px) {
+  main > section.hero { min-height: 360px !important; padding: 2.5rem 1.25rem 2rem !important; }
+}
 </style>
 <style>
 /* The header and its menu sit above the map and every other layer */
