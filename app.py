@@ -11345,8 +11345,10 @@ def api_space_now():
         print(f"space kp error: {e}", flush=True)
     data = {"time": now.isoformat(timespec="minutes"), "planets": planets,
             "kp": kp.get("kp") if kp else None, "kp_level": kp.get("level") if kp else None, "kp_time": kp.get("time") if kp else None}
+    data["sources"] = {"planets": {"ok": bool(planets)}, "kp": {"ok": kp is not None}}
     out = json.dumps(data)
-    cache_put("space-now-v2", out)
+    if planets:
+        cache_put("space-now-v2", out)
     return Response(out, mimetype="application/json")
 
 @app.route("/api/space-summary")
