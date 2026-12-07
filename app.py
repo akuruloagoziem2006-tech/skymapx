@@ -1045,6 +1045,20 @@ main .btn { min-height: 2.6rem; }
 @media (min-width: 900px) {
   .map-legend { font-size: .95rem; }
 }
+/* Hero: full viewport width at any screen size, with the slideshow edge to edge.
+   Text stays aligned with the page's content column. */
+.hero {
+  width: 100vw !important; max-width: 100vw !important;
+  margin-left: calc(50% - 50vw) !important; margin-right: calc(50% - 50vw) !important;
+  border-radius: 0 !important; border-left: 0 !important; border-right: 0 !important;
+  padding-left: max(1.25rem, calc((100vw - 64rem) / 2 + 1.25rem)) !important;
+  padding-right: max(1.25rem, calc((100vw - 64rem) / 2 + 1.25rem)) !important;
+  overflow: hidden;
+}
+.hero-slides, .hero-shade { display: block !important; }
+.hero-shade {
+  background: linear-gradient(90deg, rgba(8,11,17,.92) 0%, rgba(8,11,17,.6) 55%, rgba(8,11,17,.3) 100%) !important;
+}
 </style>
 <style>
 /* The header and its menu sit above the map and every other layer */
