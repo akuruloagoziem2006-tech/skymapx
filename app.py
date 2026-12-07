@@ -12025,12 +12025,51 @@ def vm_schema_once_disabled():
 
 _EXTRA_SCHEMA_DONE = False
 
+def _extra_schema_5():
+    """Space Now event store: normalised events and per-source health. Idempotent: safe on every start."""
+    _sp = connect()
+    _sp.execute("""CREATE TABLE IF NOT EXISTS space_events (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        source TEXT NOT NULL,
+        external_id TEXT NOT NULL,
+        event_type TEXT NOT NULL,
+        title TEXT NOT NULL,
+        summary TEXT,
+        status TEXT NOT NULL,
+        event_time TEXT,
+        source_updated_at TEXT,
+        fetched_at TEXT NOT NULL,
+        source_url TEXT,
+        evidence_type TEXT NOT NULL,
+        confidence REAL,
+        location_lat REAL,
+        location_lon REAL,
+        related_objects TEXT,
+        raw_data TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        UNIQUE (source, external_id))""")
+    _sp.execute("CREATE INDEX IF NOT EXISTS space_events_time ON space_events (event_time)")
+    _sp.execute("CREATE INDEX IF NOT EXISTS space_events_type ON space_events (event_type)")
+    _sp.execute("CREATE INDEX IF NOT EXISTS space_events_source ON space_events (source)")
+    _sp.execute("""CREATE TABLE IF NOT EXISTS space_source_status (
+        source TEXT PRIMARY KEY,
+        status TEXT NOT NULL,
+        last_attempt_at TEXT,
+        last_success_at TEXT,
+        source_updated_at TEXT,
+        last_error TEXT,
+        consecutive_failures INTEGER NOT NULL DEFAULT 0,
+        details TEXT)""")
+    _sp.commit()
+    _sp.close()
+
 def ensure_extra_schema():
     """Create the extra tables and columns once, on the first request that needs them."""
     global _EXTRA_SCHEMA_DONE
     if _EXTRA_SCHEMA_DONE:
         return
-    for fn in (_extra_schema_0, _extra_schema_1, _extra_schema_2, _extra_schema_3, _extra_schema_4):
+    for fn in (_extra_schema_0, _extra_schema_1, _extra_schema_2, _extra_schema_3, _extra_schema_4, _extra_schema_5):
         fn()
     _EXTRA_SCHEMA_DONE = True
 
