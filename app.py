@@ -953,6 +953,8 @@ main > p a { text-underline-offset: .2em; }
 <style>
 /* Compass alignment: full-width sky view, with text kept indented */
 main:has(#sky) { max-width: none; padding-left: 0; padding-right: 0; margin-left: 0; margin-right: 0; }
+main:has(.hero) { max-width: none !important; width: 100% !important; padding-left: 0 !important; padding-right: 0 !important; overflow: visible !important; }
+main:has(.hero) > .hero ~ * { margin-left: 1.25rem; margin-right: 1.25rem; }
 main:has(#sky) > *:not(.compass-full) { margin-left: 1.25rem; margin-right: 1.25rem; }
 main:has(#sky) .compass-full { width: 100%; margin: 0; }
 main:has(#sky) .compass-full #sky { width: 100%; border-radius: 0; border-left: 0; border-right: 0; }
