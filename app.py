@@ -1329,7 +1329,7 @@ header.site { width: 100%; }
   html body main,
   body > main,
   main.home-page {
-    max-width: 1280px !important;
+    max-width: none !important;
     width: 100% !important;
     box-sizing: border-box !important;
     margin-left: auto !important;
