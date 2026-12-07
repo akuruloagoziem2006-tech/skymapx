@@ -955,6 +955,7 @@ main > p a { text-underline-offset: .2em; }
 main:has(#sky) { max-width: none; padding-left: 0; padding-right: 0; margin-left: 0; margin-right: 0; }
 main:has(.hero) { max-width: none !important; width: 100% !important; padding-left: 0 !important; padding-right: 0 !important; overflow: visible !important; }
 main:has(.hero) > .hero ~ * { margin-left: 1.25rem; margin-right: 1.25rem; }
+.hero, .hero[class] { border-radius: 0 !important; border: 0 !important; border-bottom: 1px solid var(--rule) !important; margin: 0 0 1.5rem !important; min-height: 0 !important; background: transparent !important; width: 100vw !important; max-width: 100vw !important; margin-left: calc(50% - 50vw) !important; margin-right: calc(50% - 50vw) !important; }
 main:has(#sky) > *:not(.compass-full) { margin-left: 1.25rem; margin-right: 1.25rem; }
 main:has(#sky) .compass-full { width: 100%; margin: 0; }
 main:has(#sky) .compass-full #sky { width: 100%; border-radius: 0; border-left: 0; border-right: 0; }
