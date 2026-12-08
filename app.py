@@ -4264,23 +4264,6 @@ def planets_at(place, when):
     return too_bright, out
 
 # One-time setup: Vercel downloads the planetary data and stores it in Neon.
-@app.route("/api/cron/donki-probe", methods=["GET", "POST"])
-def cron_donki_probe():
-    secret = os.environ.get("CRON_SECRET")
-    if not secret or request.headers.get("Authorization") != f"Bearer {secret}":
-        abort(401)
-    key = os.environ.get("NASA_API_KEY") or "DEMO_KEY"
-    start = (datetime.now(timezone.utc) - timedelta(days=7)).strftime("%Y-%m-%d")
-    end = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    try:
-        r = requests.get("https://api.nasa.gov/DONKI/FLR",
-                         params={"startDate": start, "endDate": end, "api_key": key}, timeout=20)
-        return jsonify({"status": r.status_code, "content_type": r.headers.get("content-type"),
-                        "body_start": r.text[:300]})
-    except requests.RequestException as e:
-        return jsonify({"error": f"{e.__class__.__name__}: {e}"[:300]}), 502
-
-
 @app.route("/api/cron/space-launches", methods=["GET", "POST"])
 def cron_space_launches():
     secret = os.environ.get("CRON_SECRET")
