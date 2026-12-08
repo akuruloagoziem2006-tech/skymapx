@@ -10975,7 +10975,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       return;
     }
     var k = obj.userData.kind;
-    view.dist = k === "satellite" ? 1.2 : (k === "planet" ? 0.7 : (k === "moon" ? 0.25 : (k === "sun" ? 4 : 3.2)));
+    view.dist = k === "satellite" ? 1.2 : (k === "planet" ? 0.7 : (k === "moon" ? 0.25 : (k === "launch" ? 0.9 : (k === "sun" ? 4 : 3.2))));
     if (k === "satellite" && !orbitAll) showOrbit(obj);
     else if (k === "planet" && !orbitAll) showMoonRings(obj);
     else if (k === "moon" && !orbitAll) showMoonRings(obj.userData.body);
@@ -11008,6 +11008,15 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       addRow("Orbit period", ((ud.period || 0) / 60).toFixed(1) + " min");
       if (ud.norad) addRow("NORAD", String(ud.norad));
       addRow("Group", ud.group || "-");
+    } else if (ud.kind === "launch") {
+      var ev = ud.event;
+      addRow("Status", ev.status.replace("_", " "));
+      addRow("Launch time (UTC)", ev.event_time || "unknown");
+      addRow("Provider updated (UTC)", ev.source_updated_at || "unknown");
+      addRow("Collected by VEMMSUNJ (UTC)", ev.fetched_at || "unknown");
+      addRow("Evidence", ev.evidence_type.replace("_", " "));
+      addRow("Launch site", "Latitude " + ev.location_lat + ", longitude " + ev.location_lon);
+      addRow("Source", "Launch Library 2 (provider data, not telemetry)");
     } else if (ud.kind === "moon") {
       addRow("Parent", ud.parent);
       addRow("Orbit period", ud.period.toFixed(2) + " days" + (ud.retro ? " (retrograde)" : ""));
@@ -11127,6 +11136,32 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       })
       .catch(function () {});
   }
+  var launchGroup = new THREE.Group(); scene.add(launchGroup);
+  var launchPins = [];
+  var LAUNCH_COLOURS = { scheduled: "#E8C27A", in_progress: "#7FD3FF", delayed: "#FFB36B", completed: "#9BE39B", unconfirmed: "#9AA3B2" };
+  function setLaunches(events) {
+    launchPins.forEach(function (m) { launchGroup.remove(m); });
+    launchPins = [];
+    (events || []).forEach(function (ev) {
+      if (ev.location_lat === null || ev.location_lon === null) { return; }
+      var colour = LAUNCH_COLOURS[ev.status] || LAUNCH_COLOURS.unconfirmed;
+      var m = new THREE.Mesh(new THREE.SphereGeometry(0.035, 16, 12),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(colour) }));
+      m.position.copy(toVec(ev.location_lat, ev.location_lon, 1.04));
+      m.userData = { kind: "launch", name: ev.title, event: ev };
+      launchGroup.add(m);
+      launchPins.push(m);
+    });
+    launchList = launchPins;
+    rebuildDock();
+  }
+  var launchList = [];
+  function loadLaunches() {
+    fetch("/api/space-now/events?type=rocket_launch&limit=100", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { setLaunches(d.events || []); })
+      .catch(function () { /* events unavailable: the scene keeps its other bodies */ });
+  }
   function loadSpace() {
     fetch("/api/space-now", { cache: "no-store" })
       .then(function (r) { return r.json(); })
@@ -11155,7 +11190,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
     var r = canvas.getBoundingClientRect();
     var m = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(m, camera);
-    var objs = [sunMesh, earth].concat(planetList, satList, moonList);
+    var objs = [sunMesh, earth].concat(planetList, satList, moonList, launchList);
     var hits = ray.intersectObjects(objs, false).filter(function (h) { return h.object.visible !== false; });
     var earthHit = null, other = null;
     for (var i = 0; i < hits.length; i++) {
@@ -11258,6 +11293,8 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
   loadSummary();
   setInterval(loadSummary, 15 * 60 * 1000);
   loadMoons();
+  loadLaunches();
+  setInterval(loadLaunches, 15 * 60 * 1000);
   rebuildDock();
   setInterval(loadGlobe, 5 * 60 * 1000);
   setInterval(loadSpace, 15 * 60 * 1000);
