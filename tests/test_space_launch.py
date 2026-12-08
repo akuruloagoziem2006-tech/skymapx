@@ -32,7 +32,7 @@ class NormalizeLaunch(unittest.TestCase):
         self.assertEqual(row["evidence_type"], "official_report")
         self.assertEqual(row["event_time"], "2026-12-07T15:50+00:00")
         self.assertEqual(row["source_updated_at"], "2026-12-08T02:30+00:00")
-        self.assertEqual(row["fetched_at"], FETCHED)
+        self.assertEqual(row["fetched_at"], "2026-12-08T03:00+00:00")
         self.assertIsNone(row["confidence"])
         self.assertAlmostEqual(row["location_lat"], 34.632)
         self.assertAlmostEqual(row["location_lon"], -120.61)
