@@ -11138,16 +11138,16 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
   }
   var launchGroup = new THREE.Group(); scene.add(launchGroup);
   var launchPins = [];
-  var LAUNCH_COLOURS = { scheduled: "#E8C27A", in_progress: "#7FD3FF", delayed: "#FFB36B", completed: "#9BE39B", unconfirmed: "#9AA3B2" };
+  var LAUNCH_COLOURS = { scheduled: "#FFE600", in_progress: "#FF2BD6", delayed: "#FF8A00", completed: "#FFFFFF", unconfirmed: "#B9A2FF" };
   function setLaunches(events) {
     launchPins.forEach(function (m) { launchGroup.remove(m); });
     launchPins = [];
     (events || []).forEach(function (ev) {
       if (ev.location_lat === null || ev.location_lon === null) { return; }
       var colour = LAUNCH_COLOURS[ev.status] || LAUNCH_COLOURS.unconfirmed;
-      var m = new THREE.Mesh(new THREE.SphereGeometry(0.035, 16, 12),
+      var m = new THREE.Mesh(new THREE.SphereGeometry(0.06, 20, 16),
         new THREE.MeshBasicMaterial({ color: new THREE.Color(colour) }));
-      m.position.copy(toVec(ev.location_lat, ev.location_lon, 1.04));
+      m.position.copy(toVec(ev.location_lat, ev.location_lon, 1.06));
       m.userData = { kind: "launch", name: ev.title, event: ev };
       launchGroup.add(m);
       launchPins.push(m);
