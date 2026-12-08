@@ -4264,6 +4264,21 @@ def planets_at(place, when):
     return too_bright, out
 
 # One-time setup: Vercel downloads the planetary data and stores it in Neon.
+@app.route("/api/cron/space-launches", methods=["GET", "POST"])
+def cron_space_launches():
+    secret = os.environ.get("CRON_SECRET")
+    if not secret or request.headers.get("Authorization") != f"Bearer {secret}":
+        abort(401)
+    from space_now.collector import collect_launches
+    db = connect()
+    try:
+        _extra_schema_5()
+        summary = collect_launches(db, datetime.now(timezone.utc).isoformat(timespec="minutes"))
+    finally:
+        db.close()
+    return jsonify(summary), (502 if summary["error"] else 200)
+
+
 @app.route("/api/cron/ephemeris")
 def cron_ephemeris():
     secret = os.environ.get("CRON_SECRET")
