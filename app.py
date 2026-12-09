@@ -11145,10 +11145,17 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
     (events || []).forEach(function (ev) {
       if (ev.location_lat === null || ev.location_lon === null) { return; }
       var colour = LAUNCH_COLOURS[ev.status] || LAUNCH_COLOURS.unconfirmed;
-      var m = new THREE.Mesh(new THREE.SphereGeometry(0.06, 20, 16),
-        new THREE.MeshBasicMaterial({ color: new THREE.Color(colour) }));
+      var pc = document.createElement("canvas"); pc.width = 64; pc.height = 96;
+      var pg = pc.getContext("2d");
+      pg.beginPath(); pg.arc(32, 30, 22, 0, Math.PI * 2); pg.fillStyle = colour; pg.fill();
+      pg.lineWidth = 5; pg.strokeStyle = "#ffffff"; pg.stroke();
+      pg.beginPath(); pg.moveTo(22, 46); pg.lineTo(42, 46); pg.lineTo(32, 90); pg.closePath();
+      pg.fillStyle = colour; pg.fill(); pg.lineWidth = 4; pg.stroke();
+      var m = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(pc), depthTest: false, transparent: true }));
+      m.scale.set(0.12, 0.18, 1);
       var la = ev.location_lat * Math.PI / 180, lo = ev.location_lon * Math.PI / 180, rr = 1.06;
       m.position.set(Math.cos(la) * Math.cos(lo) * rr, Math.sin(la) * rr, -Math.cos(la) * Math.sin(lo) * rr);
+      m.center.set(0.5, 0);
       m.userData = { kind: "launch", name: ev.title, event: ev };
       launchGroup.add(m);
       launchPins.push(m);
