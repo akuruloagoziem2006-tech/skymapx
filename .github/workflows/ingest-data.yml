@@ -18,7 +18,7 @@ jobs:
           for attempt in 1 2 3; do
             if curl -fsS --max-time 240 -X POST \
               -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
-              https://vemmsunj.onrender.com/api/cron/ingest; then
+              https://skymapx.onrender.com/api/cron/ingest; then
               exit 0
             fi
             echo "attempt $attempt failed, retrying in 60 seconds"

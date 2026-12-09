@@ -13,4 +13,4 @@ jobs:
         run: |
           curl -fsS --max-time 280 -X POST \
             -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
-            https://vemmsunj.onrender.com/api/cron/precompute
+            https://skymapx.onrender.com/api/cron/precompute

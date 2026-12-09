@@ -10,7 +10,7 @@ import pg8000.dbapi
 import requests
 from pywebpush import WebPushException, webpush
 
-SITE = "https://vemmsunj.onrender.com"
+SITE = "https://skymapx.onrender.com"
 CLAIMS = {"sub": "mailto:vemmsunj@gmail.com"}
 MIN_KP = 5.0
 MIN_PEAK = 40.0

@@ -1,7 +1,7 @@
 """Fetch forecasts for every place from GitHub's network, then push them to the site."""
 import json, os, time, urllib.request, urllib.error
 
-BASE = "https://vemmsunj.onrender.com/api/cron"
+BASE = "https://skymapx.onrender.com/api/cron"
 SECRET = os.environ["CRON_SECRET"]
 H = {"Authorization": "Bearer " + SECRET, "Content-Type": "application/json"}
 WX = ("https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
