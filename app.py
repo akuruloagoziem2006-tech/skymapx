@@ -11147,7 +11147,8 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       var colour = LAUNCH_COLOURS[ev.status] || LAUNCH_COLOURS.unconfirmed;
       var m = new THREE.Mesh(new THREE.SphereGeometry(0.06, 20, 16),
         new THREE.MeshBasicMaterial({ color: new THREE.Color(colour) }));
-      m.position.copy(toVec(ev.location_lat, ev.location_lon, 1.06));
+      var la = ev.location_lat * Math.PI / 180, lo = ev.location_lon * Math.PI / 180, rr = 1.06;
+      m.position.set(Math.cos(la) * Math.cos(lo) * rr, Math.sin(la) * rr, -Math.cos(la) * Math.sin(lo) * rr);
       m.userData = { kind: "launch", name: ev.title, event: ev };
       launchGroup.add(m);
       launchPins.push(m);
