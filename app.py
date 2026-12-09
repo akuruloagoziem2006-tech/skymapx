@@ -11152,7 +11152,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       pg.beginPath(); pg.moveTo(22, 46); pg.lineTo(42, 46); pg.lineTo(32, 90); pg.closePath();
       pg.fillStyle = colour; pg.fill(); pg.lineWidth = 4; pg.stroke();
       var m = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(pc), depthTest: false, transparent: true }));
-      m.scale.set(0.12, 0.18, 1);
+      m.scale.set(0.055, 0.085, 1);
       var la = ev.location_lat * Math.PI / 180, lo = ev.location_lon * Math.PI / 180, rr = 1.06;
       m.position.set(Math.cos(la) * Math.cos(lo) * rr, Math.sin(la) * rr, -Math.cos(la) * Math.sin(lo) * rr);
       m.center.set(0.5, 0);
