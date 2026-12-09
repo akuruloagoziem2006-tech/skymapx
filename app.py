@@ -10611,6 +10611,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
 <div id="info" class="box"><button id="close" style="float:right">Close</button><h3 id="iname"></h3><div id="irows"></div></div>
 <div id="dock" class="box"></div>
 <div id="bar" class="box">Loading satellite positions...</div>
+<div id="legend" class="box" style="font-size:11px;padding:3px 7px"><strong>Launches:</strong> <span style="color:#FFE600">&#9679;</span> scheduled &middot; <span style="color:#FF2BD6">&#9679;</span> in progress &middot; <span style="color:#FF8A00">&#9679;</span> delayed &middot; <span style="color:#FFFFFF">&#9679;</span> completed &middot; <span style="color:#B9A2FF">&#9679;</span> unconfirmed</div>
 <div id="rotate" role="dialog" aria-label="Rotate your phone">
   <div class="card">
     <span class="icon">&#8635;</span>
