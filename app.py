@@ -11159,8 +11159,12 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
   function loadLaunches() {
     fetch("/api/space-now/events?type=rocket_launch&limit=100", { cache: "no-store" })
       .then(function (r) { return r.json(); })
-      .then(function (d) { setLaunches(d.events || []); })
-      .catch(function () { /* events unavailable: the scene keeps its other bodies */ });
+      .then(function (d) {
+        setLaunches(d.events || []);
+        var n = launchPins.length;
+        barEl.textContent = n + " launch pins from " + (d.events || []).length + " stored launches. " + barEl.textContent;
+      })
+      .catch(function (e) { barEl.textContent = "Launch events not loaded: " + e + ". " + barEl.textContent; });
   }
   function loadSpace() {
     fetch("/api/space-now", { cache: "no-store" })
