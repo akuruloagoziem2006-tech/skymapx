@@ -10976,7 +10976,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       return;
     }
     var k = obj.userData.kind;
-    launchPins.forEach(function (pin) { var b = pin.userData.baseScale || [0.055, 0.085]; var f = pin === obj ? 1.6 : 1; pin.scale.set(b[0] * f, b[1] * f, 1); });
+    launchPins.forEach(function (pin) { var b = pin.userData.baseScale || [0.055, 0.085]; var f = pin === obj ? 1.6 : 1; pin.scale.set(b[0] * f, b[1] * f, 1); pin.renderOrder = pin === obj ? 999 : pin.renderOrder; });
     view.dist = k === "satellite" ? 1.2 : (k === "planet" ? 0.7 : (k === "moon" ? 0.25 : (k === "launch" ? 0.9 : (k === "sun" ? 4 : 3.2))));
     if (k === "satellite" && !orbitAll) showOrbit(obj);
     else if (k === "planet" && !orbitAll) showMoonRings(obj);
@@ -11144,6 +11144,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
   function setLaunches(events) {
     launchPins.forEach(function (m) { launchGroup.remove(m); });
     launchPins = [];
+    var siteCount = {};
     (events || []).forEach(function (ev) {
       if (ev.location_lat === null || ev.location_lon === null) { return; }
       var colour = LAUNCH_COLOURS[ev.status] || LAUNCH_COLOURS.unconfirmed;
@@ -11156,8 +11157,13 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       var m = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(pc), depthTest: false, transparent: true }));
       m.scale.set(0.055, 0.085, 1);
       var la = ev.location_lat * Math.PI / 180, lo = ev.location_lon * Math.PI / 180, rr = 1.06;
+      var key = ev.location_lat.toFixed(3) + "," + ev.location_lon.toFixed(3);
+      var n = (siteCount[key] = (siteCount[key] || 0) + 1) - 1;
+      var ang = n * 0.9, spread = n === 0 ? 0 : 0.012 * Math.ceil(n / 4);
+      lo += spread * Math.cos(ang); la += spread * Math.sin(ang);
       m.position.set(Math.cos(la) * Math.cos(lo) * rr, Math.sin(la) * rr, -Math.cos(la) * Math.sin(lo) * rr);
       m.center.set(0.5, 0);
+      m.renderOrder = 10 + n;
       m.userData = { kind: "launch", name: ev.title, event: ev, baseScale: [0.055, 0.085] };
       launchGroup.add(m);
       launchPins.push(m);
