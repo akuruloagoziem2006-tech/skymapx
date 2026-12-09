@@ -11159,7 +11159,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       var la = ev.location_lat * Math.PI / 180, lo = ev.location_lon * Math.PI / 180, rr = 1.06;
       var key = ev.location_lat.toFixed(3) + "," + ev.location_lon.toFixed(3);
       var n = (siteCount[key] = (siteCount[key] || 0) + 1) - 1;
-      var ang = n * 0.9, spread = n === 0 ? 0 : 0.012 * Math.ceil(n / 4);
+      var ang = n * 0.9, spread = n === 0 ? 0 : 0.006 * Math.ceil(n / 4);
       lo += spread * Math.cos(ang); la += spread * Math.sin(ang);
       m.position.set(Math.cos(la) * Math.cos(lo) * rr, Math.sin(la) * rr, -Math.cos(la) * Math.sin(lo) * rr);
       m.center.set(0.5, 0);
