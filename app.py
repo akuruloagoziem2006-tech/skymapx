@@ -10976,6 +10976,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       return;
     }
     var k = obj.userData.kind;
+    launchPins.forEach(function (pin) { var b = pin.userData.baseScale || [0.055, 0.085]; var f = pin === obj ? 1.6 : 1; pin.scale.set(b[0] * f, b[1] * f, 1); });
     view.dist = k === "satellite" ? 1.2 : (k === "planet" ? 0.7 : (k === "moon" ? 0.25 : (k === "launch" ? 0.9 : (k === "sun" ? 4 : 3.2))));
     if (k === "satellite" && !orbitAll) showOrbit(obj);
     else if (k === "planet" && !orbitAll) showMoonRings(obj);
@@ -11157,7 +11158,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       var la = ev.location_lat * Math.PI / 180, lo = ev.location_lon * Math.PI / 180, rr = 1.06;
       m.position.set(Math.cos(la) * Math.cos(lo) * rr, Math.sin(la) * rr, -Math.cos(la) * Math.sin(lo) * rr);
       m.center.set(0.5, 0);
-      m.userData = { kind: "launch", name: ev.title, event: ev };
+      m.userData = { kind: "launch", name: ev.title, event: ev, baseScale: [0.055, 0.085] };
       launchGroup.add(m);
       launchPins.push(m);
     });
