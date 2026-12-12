@@ -19,7 +19,7 @@
   }
   document.getElementById("push-on").addEventListener("click", function () {
     if (!supported()) {
-      out.textContent = "This browser can't receive notifications. On iPhone, add SkyMap X to your home screen first.";
+      out.textContent = "This browser can't receive notifications. On iPhone, add VEMMSUNJ to your home screen first.";
       return;
     }
     if (!KEY) { out.textContent = "Notifications aren't set up on the server yet."; return; }

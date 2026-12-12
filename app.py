@@ -549,9 +549,9 @@ TEMPLATES = {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% if title and title != "SkyMap X" %}{{ title }} · {% endif %}SkyMap X — Sky-watching map</title>
-<meta name="description" content="SkyMap X is a sky-watching map for observatories and dark-sky spots, with satellite passes, planets, aurora forecasts, and sightings from people who log what they see.">
-<meta property="og:title" content="SkyMap X: sky-watching map">
+<title>{% if title and title != "VEMMSUNJ" %}{{ title }} · {% endif %}VEMMSUNJ — Sky-watching map</title>
+<meta name="description" content="VEMMSUNJ is a sky-watching map for observatories and dark-sky spots, with satellite passes, planets, aurora forecasts, and sightings from people who log what they see.">
+<meta property="og:title" content="VEMMSUNJ: sky-watching map">
 <meta property="og:description" content="Find dark-sky places, check tonight's satellite passes and planets, and log what you saw.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://skymapx.onrender.com/">
@@ -559,7 +559,7 @@ TEMPLATES = {
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="SkyMap X: sky-watching map">
+<meta name="twitter:title" content="VEMMSUNJ: sky-watching map">
 <meta name="twitter:description" content="Find dark-sky places, check tonight's satellite passes and planets, and log what you saw.">
 <meta name="twitter:image" content="https://skymapx.onrender.com/static/share.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -1494,7 +1494,7 @@ main h2[id], details[id] { scroll-margin-top: 1rem; }
 <body>
 <header class="site">
   <div class="brandbox">
-    <a class="brand" href="/">SkyMap X</a>
+    <a class="brand" href="/">VEMMSUNJ</a>
     <span class="tagline">Sky-watching map for observatories, satellite passes, and sightings</span>
     <span class="steps">Pick a place → check tonight's passes → log what you saw</span>
   </div>
@@ -1529,7 +1529,7 @@ main h2[id], details[id] { scroll-margin-top: 1rem; }
 <main{% if request.path == '/' %} class="home-page"{% endif %}>{% block content %}{% endblock %}</main>
 <footer class="site-footer">
   <div class="inner">
-    <p><strong>SkyMap X</strong> · Released under the MIT licence. <a href="/about">About</a> · <a href="/privacy">Privacy</a> · <a href="https://github.com/akuruloagoziem2006-tech/skymapx">GitHub</a> · <a href="https://github.com/akuruloagoziem2006-tech/skymapx/issues/new">Report a bug</a></p>
+    <p><strong>VEMMSUNJ</strong> · Released under the MIT licence. <a href="/about">About</a> · <a href="/privacy">Privacy</a> · <a href="https://github.com/akuruloagoziem2006-tech/vemmsunj">GitHub</a> · <a href="https://github.com/akuruloagoziem2006-tech/vemmsunj/issues/new">Report a bug</a></p>
     <p>Data from CelesTrak, NASA JPL, NASA EPIC, NOAA Space Weather Prediction Center, Open-Meteo, OpenStreetMap, and Natural Earth. Full credits are in the README.</p>
   </div>
 </footer>
@@ -3851,8 +3851,7 @@ AURORA_TEMPLATES = {"aurora.html": """{% extends "base.html" %}
 HOME_TEMPLATES = {"home.html": """{% extends "base.html" %}
 {% block content %}
 <section class="hero">
-  <h1 class="hero-title">SkyMap X</h1>
-  <p class="hero-lede">Explore beyond the visible.</p>
+  <h1 class="hero-title">VEMMSUNJ</h1>
   <p class="hero-lede">VEMMSUNJ is named for the eight planets, in order: Venus, Earth, Mercury, Mars, Saturn, Uranus, Neptune, Jupiter. Check where they are tonight, find a dark sky, and log what you see.</p>
   <div class="actions">
     <a class="btn" href="/listings">Explore places</a>
@@ -5814,11 +5813,11 @@ def planet_events_ics():
                   f"DTSTART:{start.strftime(fmt)}",
                   f"DTEND:{end.strftime(fmt)}",
                   f"SUMMARY:{e['planet']}: {e['event']}",
-                  "DESCRIPTION:Geocentric planet event from SkyMap X, calculated from NASA DE421. Dates are approximate to a day.",
+                  "DESCRIPTION:Geocentric planet event from VEMMSUNJ, calculated from NASA DE421. Dates are approximate to a day.",
                   "END:VEVENT"]
     lines += ["END:VCALENDAR", ""]
     return Response("\r\n".join(lines), mimetype="text/calendar",
-                    headers={"Content-Disposition": "attachment; filename=skymapx-planets.ics"})
+                    headers={"Content-Disposition": "attachment; filename=vemmsunj-planets.ics"})
 
 def upcoming_solstices(now, days=365):
     found = []
@@ -5838,7 +5837,7 @@ def calendar_page():
 
 # ---------- Offline support (installable app) ----------
 MANIFEST = {
-    "name": "SkyMap X",
+    "name": "VEMMSUNJ",
     "short_name": "VEMMSUNJ",
     "start_url": "/",
     "display": "standalone",
@@ -5920,8 +5919,8 @@ self.addEventListener("fetch", function (event) {
 
 self.addEventListener("push", function (event) {
   var data = {};
-  try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: "SkyMap X has an update." }; }
-  event.waitUntil(self.registration.showNotification(data.title || "SkyMap X", {
+  try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: "VEMMSUNJ has an update." }; }
+  event.waitUntil(self.registration.showNotification(data.title || "VEMMSUNJ", {
     body: data.body || "", icon: "/icon.svg", badge: "/icon.svg", data: { url: data.url || "/" }
   }));
 });
@@ -5998,7 +5997,7 @@ def notify_page():
     key = os.environ.get("VAPID_PUBLIC_KEY", "")
     html = ('{% extends "base.html" %}{% block content %}'
             '<h1>Notifications</h1>'
-            '<p class="meta">Get a browser notification when Kp reaches 5 (aurora possible), or when a bright satellite passes over your chosen place within the hour. At most one of each kind per day. On iPhone, add SkyMap X to your home screen first (iOS 16.4 or later).</p>'
+            '<p class="meta">Get a browser notification when Kp reaches 5 (aurora possible), or when a bright satellite passes over your chosen place within the hour. At most one of each kind per day. On iPhone, add VEMMSUNJ to your home screen first (iOS 16.4 or later).</p>'
             '<label for="push-place">Place</label><select id="push-place">' + opts + '</select>'
             '<p><label><input type="checkbox" id="push-aurora" checked> Aurora possible (Kp 5 or higher)</label></p>'
             '<p><label><input type="checkbox" id="push-pass" checked> Bright satellite pass (peak 40 degrees or higher)</label></p>'
@@ -7363,7 +7362,7 @@ def require_login():
     if request.path.endswith("/image.svg") and request.path.startswith("/posts/"):
         return None
     if request.path.startswith("/api/"):
-        return jsonify({"error": "Log in to use SkyMap X."}), 401
+        return jsonify({"error": "Log in to use VEMMSUNJ."}), 401
     if request.method == "GET":
         session["next"] = request.full_path.rstrip("?")
     return redirect("/login")
@@ -8108,7 +8107,7 @@ def export_log(fmt):
         body = json.dumps([{"created_utc": r["created_at"], "seen_utc": r["seen_at"],
                             "place": r["place"], "note": r["note"]} for r in rows], indent=2)
         return Response(body, mimetype="application/json",
-                        headers={"Content-Disposition": "attachment; filename=skymapx-log.json"})
+                        headers={"Content-Disposition": "attachment; filename=vemmsunj-log.json"})
     import csv, io
     buf = io.StringIO()
     writer = csv.writer(buf)
@@ -8116,7 +8115,7 @@ def export_log(fmt):
     for r in rows:
         writer.writerow([r["created_at"], r["seen_at"] or "", r["place"] or "", r["note"]])
     return Response(buf.getvalue(), mimetype="text/csv",
-                    headers={"Content-Disposition": "attachment; filename=skymapx-log.csv"})
+                    headers={"Content-Disposition": "attachment; filename=vemmsunj-log.csv"})
 
 def twilight_times(lat, lon, now):
     """Dusk (sun drops below the level) and dawn (sun rises above it) for the next 24 hours."""
@@ -8267,7 +8266,7 @@ def seeing_for(place):
         body = cache_get(key, 3600)
         if body is None:
             url = SEEING_URL.format(lon=place["longitude"], lat=place["latitude"])
-            r = requests.get(url, timeout=15, headers={"User-Agent": "SkyMap X"})
+            r = requests.get(url, timeout=15, headers={"User-Agent": "VEMMSUNJ"})
             r.raise_for_status()
             body = r.text
             cache_put(key, body)
@@ -9236,7 +9235,7 @@ SKYVIEW_TEMPLATES = {"skyview.html": r"""{% extends "base.html" %}
     {% for pl in places %}<option value="{{ pl['id'] }}" {% if pl['id'] == place['id'] %}selected{% endif %}>{{ pl['name'] }}</option>{% endfor %}
   </select>
   <div class="actions"><button class="btn quiet" type="button" onclick="svLocate()">Use my location</button></div>
-  <p class="meta">A place uses its public coordinates. Use my location asks your browser for your position, and sends those coordinates to SkyMap X only to calculate the sky above you. They aren't stored.</p>
+  <p class="meta">A place uses its public coordinates. Use my location asks your browser for your position, and sends those coordinates to VEMMSUNJ only to calculate the sky above you. They aren't stored.</p>
 </div>
 <script type="application/json" id="sv-places">{{ places|tojson }}</script>
 <div class="sv-bar">
@@ -9500,10 +9499,10 @@ app.jinja_env.loader.mapping.update(SKYVIEW_TEMPLATES)
 
 ABOUT_TEMPLATES = {"about.html": """{% extends "base.html" %}
 {% block content %}
-<h1>About SkyMap X</h1>
-<p class="lede">SkyMap X is a sky-watching map for observatories, dark-sky spots, and people who log what they see.</p>
+<h1>About VEMMSUNJ</h1>
+<p class="lede">VEMMSUNJ is a sky-watching map for observatories, dark-sky spots, and people who log what they see.</p>
 <h2>The name</h2>
-<p>SkyMap X began as VEMMSUNJ, named for eight planets: Venus, Earth, Mercury, Mars, Saturn, Uranus, Neptune and Jupiter.</p>
+<p>VEMMSUNJ is named for eight planets: Venus, Earth, Mercury, Mars, Saturn, Uranus, Neptune and Jupiter.</p>
 <h2>What you can do</h2>
 <p>Find observatories and dark-sky spots, check tonight's satellite passes and planets, look at the sky in front of your phone, follow the aurora forecast, and log what you see.</p>
 <h2>How the data works</h2>
@@ -9529,7 +9528,7 @@ ABOUT_TEMPLATES = {"about.html": """{% extends "base.html" %}
 <p class="meta">Automated sightings are predictions, not observations. Each one shows when it was posted, and pass summaries older than six hours are hidden.</p>
 
 <h2>Open source</h2>
-<p>SkyMap X is released under the MIT licence. The code and the credits are on <a href="https://github.com/akuruloagoziem2006-tech/skymapx">GitHub</a>.</p>
+<p>VEMMSUNJ is released under the MIT licence. The code and the credits are on <a href="https://github.com/akuruloagoziem2006-tech/vemmsunj">GitHub</a>.</p>
 {% endblock %}
 """}
 app.jinja_env.loader.mapping.update(ABOUT_TEMPLATES)
@@ -9554,7 +9553,7 @@ PRIVACY_TEMPLATES = {"privacy.html": """{% extends "base.html" %}
 <h2>Removing your account</h2>
 <p>Email <a href="mailto:vemmsunj@gmail.com">vemmsunj@gmail.com</a> to ask for your account to be removed. Removing an account deletes its sightings, likes, follows, and log entries. Reports and held posts awaiting review are kept as moderation records and aren't deleted with the account.</p>
 <h2>Advertising and data sales</h2>
-<p>SkyMap X has no advertising, and it does not sell personal data.</p>
+<p>VEMMSUNJ has no advertising, and it does not sell personal data.</p>
 <h2>Contact</h2>
 <p>Questions about this page or the site: <a href="mailto:vemmsunj@gmail.com">vemmsunj@gmail.com</a>.</p>
 {% endblock %}
@@ -9857,8 +9856,7 @@ HOME_NEW_TEMPLATES = {"home.html": """{% extends "base.html" %}
   {% endif %}
   {% if slides %}
   {% endif %}
-  <h1 class="hero-title">SkyMap X</h1>
-  <p class="hero-lede">Explore beyond the visible.</p>
+  <h1 class="hero-title">VEMMSUNJ</h1>
   <p class="hero-lede">Explore the night sky. Track satellites. Discover the universe.</p>
   <p class="meta">Find observing places, see tonight's passes and planets, and record what you see.</p>
   <div class="actions">
@@ -10158,7 +10156,7 @@ def index():
                   and "nasa-logo" not in (r.get("image_url") or "")
                   and "/assets/images/" not in (r.get("image_url") or "")][:4]
     return render_template("home.html", stored=stored, recent=feed, daily_items=daily_items, apod_items=apod_items, slides=slides, sky=data["sky"],
-                           places=data["places"], title="SkyMap X", section="home")
+                           places=data["places"], title="VEMMSUNJ", section="home")
 
 # ---------- Globe consistency check (read-only diagnostic) ----------
 @app.route("/api/globe-check")
@@ -10233,7 +10231,7 @@ def vm_health():
 def vm_server_error(e):
     body = ("<!doctype html><html lang='en'><meta charset='utf-8'>"
             "<meta name='viewport' content='width=device-width, initial-scale=1'>"
-            "<title>SkyMap X: temporary problem</title>"
+            "<title>VEMMSUNJ: temporary problem</title>"
             "<h1>Something went wrong</h1>"
             "<p>The page couldn't load. Please try again in a minute.</p>"
             "<p><a href='/'>Go to the home page</a></p></html>")
@@ -10375,7 +10373,7 @@ def planet_profile(name):
     share_text = (f"{name} from {place['name']}"
                   + (f" at {best.strftime('%H:%M')} UTC" if best else "")
                   + (f", magnitude {row['mag']}" if row and row.get("mag") is not None else "")
-                  + ". Found on SkyMap X.")
+                  + ". Found on VEMMSUNJ.")
     return render_template("planet.html", name=name, place=place, row=row, best=best,
                            now=now.strftime("%H:%M"), share_text=share_text,
                            title=name, section="planets")
@@ -10402,11 +10400,11 @@ def planet_calendar(name):
         f"DTSTART:{start.strftime(fmt)}",
         f"DTEND:{end.strftime(fmt)}",
         f"SUMMARY:{summary}",
-        "DESCRIPTION:Highest point of the planet in the sky, from SkyMap X. Times are UTC.",
+        "DESCRIPTION:Highest point of the planet in the sky, from VEMMSUNJ. Times are UTC.",
         "END:VEVENT", "END:VCALENDAR", ""
     ])
     return Response(body, mimetype="text/calendar",
-                    headers={"Content-Disposition": f"attachment; filename=skymapx-{name.lower()}.ics"})
+                    headers={"Content-Disposition": f"attachment; filename=vemmsunj-{name.lower()}.ics"})
 
 PLANET_PROFILE_TEMPLATES = {"planet.html": """{% extends "base.html" %}
 {% block content %}
@@ -10442,7 +10440,7 @@ PLANET_PROFILE_TEMPLATES = {"planet.html": """{% extends "base.html" %}
   btn.addEventListener('click', function () {
     var url = location.href;
     if (navigator.share) {
-      navigator.share({ title: 'SkyMap X', text: text, url: url }).catch(function () {});
+      navigator.share({ title: 'VEMMSUNJ', text: text, url: url }).catch(function () {});
       return;
     }
     if (navigator.clipboard) {
@@ -10562,7 +10560,7 @@ def solar_activity():
 SPACE_NOW_HTML = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>SkyMap X: Space now</title>
+<title>VEMMSUNJ: Space now</title>
 <style>
 html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 system-ui,sans-serif;overflow:hidden}
 #scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
@@ -11017,7 +11015,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       addRow("Status", ev.status.replace("_", " "));
       addRow("Launch time (UTC)", ev.event_time || "unknown");
       addRow("Provider updated (UTC)", ev.source_updated_at || "unknown");
-      addRow("Collected by SkyMap X (UTC)", ev.fetched_at || "unknown");
+      addRow("Collected by VEMMSUNJ (UTC)", ev.fetched_at || "unknown");
       addRow("Evidence", ev.evidence_type.replace("_", " "));
       addRow("Launch site", "Latitude " + ev.location_lat + ", longitude " + ev.location_lon);
       addRow("Source", "Launch Library 2 (provider data, not telemetry)");
@@ -11618,7 +11616,7 @@ def hold_reason(body, cfg):
 def moderation_page(title, message):
     body = ("<!doctype html><html lang='en'><meta charset='utf-8'>"
             "<meta name='viewport' content='width=device-width, initial-scale=1'>"
-            f"<title>SkyMap X: {escape(title)}</title><h1>{escape(title)}</h1>"
+            f"<title>VEMMSUNJ: {escape(title)}</title><h1>{escape(title)}</h1>"
             f"<p>{escape(message)}</p><p><a href='/posts'>Back to sightings</a></p></html>")
     return Response(body, mimetype="text/html")
 
