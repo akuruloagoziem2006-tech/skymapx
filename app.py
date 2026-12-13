@@ -4662,8 +4662,24 @@ def aurora_page():
 
 # ---------- Routes: places ----------
 
+HEAVY_RENDER = threading.BoundedSemaphore(2)
+
+def _render_capped(fn):
+    """Run a heavy render only when one of two slots is free. The rest of the threads stay free for
+    health checks and light requests. A request that waits too long gets a short busy page."""
+    if not HEAVY_RENDER.acquire(timeout=3):
+        return Response("The page is busy right now. Try again in a moment.", status=503,
+                        mimetype="text/plain", headers={"Retry-After": "10"})
+    try:
+        return fn()
+    finally:
+        HEAVY_RENDER.release()
+
 @app.route("/listings")
 def listings():
+    return _render_capped(_listings_render)
+
+def _listings_render():
     category = request.args.get("category", "observatory")
     if category not in CATEGORIES:
         category = "observatory"
@@ -5837,6 +5853,9 @@ def upcoming_solstices(now, days=365):
 
 @app.route("/calendar")
 def calendar_page():
+    return _render_capped(_calendar_render)
+
+def _calendar_render():
     now = datetime.now(timezone.utc)
     cached = cache_get("calendar-page-v1", 600)
     if cached:
