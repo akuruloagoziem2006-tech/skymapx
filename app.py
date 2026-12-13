@@ -4668,6 +4668,10 @@ def listings():
     if category not in CATEGORIES:
         category = "observatory"
     title = "Observatories" if category == "observatory" else "Dark-sky spots"
+    cache_key = f"listings-page-v1:{category}"
+    cached = cache_get(cache_key, 120)
+    if cached:
+        return Response(cached, mimetype="text/html")
     rows = get_db().execute("SELECT * FROM listings WHERE category = ? ORDER BY name", (category,)).fetchall()
     recent = get_db().execute(
         "SELECT p.id, p.author, p.body, p.created_at, (p.image_svg IS NOT NULL) AS has_image, (substr(p.image_svg, 1, 4) = 'http') AS is_photo, l.name AS listing_name "
@@ -4679,7 +4683,9 @@ def listings():
         "WHERE NOT (substr(COALESCE(p.image_svg, ''), 1, 4) = 'http') "
         "ORDER BY p.id DESC LIMIT 6"
     ).fetchall()
-    return render_template("places.html", rows=rows, title=title, category=category, section="places", recent=recent)
+    page = render_template("places.html", rows=rows, title=title, category=category, section="places", recent=recent)
+    cache_put(cache_key, page)
+    return page
 
 @app.route("/api/listings")
 def api_listings():
@@ -5832,8 +5838,13 @@ def upcoming_solstices(now, days=365):
 @app.route("/calendar")
 def calendar_page():
     now = datetime.now(timezone.utc)
-    return render_template("calendar.html", phases=moon_phase_events(), showers=upcoming_showers(now), eclipses=eclipse_list(), solstices=upcoming_solstices(now), planets=planet_events(now), kp=kp_status(),
+    cached = cache_get("calendar-page-v1", 600)
+    if cached:
+        return Response(cached, mimetype="text/html")
+    page = render_template("calendar.html", phases=moon_phase_events(), showers=upcoming_showers(now), eclipses=eclipse_list(), solstices=upcoming_solstices(now), planets=planet_events(now), kp=kp_status(),
                            title="Calendar", section="calendar")
+    cache_put("calendar-page-v1", page)
+    return page
 
 # ---------- Offline support (installable app) ----------
 MANIFEST = {
