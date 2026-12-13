@@ -10192,7 +10192,7 @@ def index():
                   and "nasa-logo" not in (r.get("image_url") or "")
                   and "/assets/images/" not in (r.get("image_url") or "")][:4]
     return render_template("home.html", stored=stored, recent=feed, daily_items=daily_items, apod_items=apod_items, slides=slides, sky=data["sky"],
-                           places=data["places"], title="VEMMSUNJ", section="home")
+                           places=data["places"], title="SkyMap X", section="home")
 
 # ---------- Globe consistency check (read-only diagnostic) ----------
 @app.route("/api/globe-check")
