@@ -41,6 +41,9 @@ def _related(record):
     mission = record.get("mission") or {}
     if mission.get("name"):
         names.append({"kind": "mission", "name": mission["name"], "id": mission.get("id")})
+    pad = record.get("pad") or {}
+    if pad.get("name"):
+        names.append({"kind": "pad", "name": pad["name"], "id": pad.get("id")})
     provider = record.get("launch_service_provider") or {}
     if provider.get("name"):
         names.append({"kind": "agency", "name": provider["name"], "id": provider.get("id")})

@@ -37,7 +37,12 @@ class NormalizeLaunch(unittest.TestCase):
         self.assertAlmostEqual(row["location_lat"], 34.632)
         self.assertAlmostEqual(row["location_lon"], -120.61)
         kinds = [r["kind"] for r in json.loads(row["related_objects"])]
-        self.assertEqual(kinds, ["rocket", "mission", "agency"])
+        self.assertEqual(kinds, ["rocket", "mission", "pad", "agency"])
+
+    def test_pad_name_is_stored_as_related_object(self):
+        row = normalize_launch(SAMPLE, FETCHED)
+        pads = [r["name"] for r in json.loads(row["related_objects"]) if r["kind"] == "pad"]
+        self.assertEqual(pads, ["Space Launch Complex 4E"])
 
     def test_scheduled_launch_is_news_report(self):
         rec = copy.deepcopy(SAMPLE)
