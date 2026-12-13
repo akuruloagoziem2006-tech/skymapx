@@ -6265,7 +6265,13 @@ def reseed_examples():
     finally:
         db.close()
 
-reseed_examples()
+def _run_seed_in_background():
+    try:
+        reseed_examples()
+    except Exception as e:
+        print(f"seed error: {e}", flush=True)
+
+threading.Thread(target=_run_seed_in_background, name="seed", daemon=True).start()
 
 @app.template_filter("nice_time")
 def nice_time(value):
