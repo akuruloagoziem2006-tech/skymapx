@@ -549,7 +549,7 @@ TEMPLATES = {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% if title and title != "VEMMSUNJ" %}{{ title }} · {% endif %}VEMMSUNJ — Sky-watching map</title>
+<title>{% if title and title != "SkyMap X" %}{{ title }} · {% endif %}SkyMap X — Sky-watching map</title>
 <meta name="description" content="VEMMSUNJ is a sky-watching map for observatories and dark-sky spots, with satellite passes, planets, aurora forecasts, and sightings from people who log what they see.">
 <meta property="og:title" content="VEMMSUNJ: sky-watching map">
 <meta property="og:description" content="Find dark-sky places, check tonight's satellite passes and planets, and log what you saw.">
@@ -1494,7 +1494,7 @@ main h2[id], details[id] { scroll-margin-top: 1rem; }
 <body>
 <header class="site">
   <div class="brandbox">
-    <a class="brand" href="/">VEMMSUNJ</a>
+    <a class="brand" href="/">SkyMap X</a>
     <span class="tagline">Sky-watching map for observatories, satellite passes, and sightings</span>
     <span class="steps">Pick a place → check tonight's passes → log what you saw</span>
   </div>
