@@ -1529,7 +1529,7 @@ main h2[id], details[id] { scroll-margin-top: 1rem; }
 <main{% if request.path == '/' %} class="home-page"{% endif %}>{% block content %}{% endblock %}</main>
 <footer class="site-footer">
   <div class="inner">
-    <p><strong>VEMMSUNJ</strong> · Released under the MIT licence. <a href="/about">About</a> · <a href="/privacy">Privacy</a> · <a href="https://github.com/akuruloagoziem2006-tech/vemmsunj">GitHub</a> · <a href="https://github.com/akuruloagoziem2006-tech/vemmsunj/issues/new">Report a bug</a></p>
+    <p><strong>SkyMap X</strong> · Released under the MIT licence. <a href="/about">About</a> · <a href="/privacy">Privacy</a> · <a href="https://github.com/akuruloagoziem2006-tech/vemmsunj">GitHub</a> · <a href="https://github.com/akuruloagoziem2006-tech/vemmsunj/issues/new">Report a bug</a></p>
     <p>Data from CelesTrak, NASA JPL, NASA EPIC, NOAA Space Weather Prediction Center, Open-Meteo, OpenStreetMap, and Natural Earth. Full credits are in the README.</p>
   </div>
 </footer>
@@ -3853,7 +3853,7 @@ HOME_TEMPLATES = {"home.html": """{% extends "base.html" %}
 <section class="hero">
   <h1 class="hero-title">SkyMap X</h1>
   <p class="hero-lede">Explore beyond the visible.</p>
-  <p class="hero-lede">VEMMSUNJ is named for the eight planets, in order: Venus, Earth, Mercury, Mars, Saturn, Uranus, Neptune, Jupiter. Check where they are tonight, find a dark sky, and log what you see.</p>
+  <p class="hero-lede">SkyMap X is a sky-watching map. It began as VEMMSUNJ, named for the eight planets, in order: Venus, Earth, Mercury, Mars, Saturn, Uranus, Neptune, Jupiter. Check where they are tonight, find a dark sky, and log what you see.</p>
   <div class="actions">
     <a class="btn" href="/listings">Explore places</a>
     <a class="btn quiet" href="/map">Open map</a>
@@ -9536,10 +9536,10 @@ app.jinja_env.loader.mapping.update(SKYVIEW_TEMPLATES)
 
 ABOUT_TEMPLATES = {"about.html": """{% extends "base.html" %}
 {% block content %}
-<h1>About VEMMSUNJ</h1>
-<p class="lede">VEMMSUNJ is a sky-watching map for observatories, dark-sky spots, and people who log what they see.</p>
+<h1>About SkyMap X</h1>
+<p class="lede">SkyMap X is a sky-watching map for observatories, dark-sky spots, and people who log what they see.</p>
 <h2>The name</h2>
-<p>VEMMSUNJ is named for eight planets: Venus, Earth, Mercury, Mars, Saturn, Uranus, Neptune and Jupiter.</p>
+<p>SkyMap X began as VEMMSUNJ, named for eight planets: Venus, Earth, Mercury, Mars, Saturn, Uranus, Neptune and Jupiter.</p>
 <h2>What you can do</h2>
 <p>Find observatories and dark-sky spots, check tonight's satellite passes and planets, look at the sky in front of your phone, follow the aurora forecast, and log what you see.</p>
 <h2>How the data works</h2>
@@ -9565,7 +9565,7 @@ ABOUT_TEMPLATES = {"about.html": """{% extends "base.html" %}
 <p class="meta">Automated sightings are predictions, not observations. Each one shows when it was posted, and pass summaries older than six hours are hidden.</p>
 
 <h2>Open source</h2>
-<p>VEMMSUNJ is released under the MIT licence. The code and the credits are on <a href="https://github.com/akuruloagoziem2006-tech/vemmsunj">GitHub</a>.</p>
+<p>SkyMap X is released under the MIT licence. The code and the credits are on <a href="https://github.com/akuruloagoziem2006-tech/vemmsunj">GitHub</a>.</p>
 {% endblock %}
 """}
 app.jinja_env.loader.mapping.update(ABOUT_TEMPLATES)
@@ -9590,7 +9590,7 @@ PRIVACY_TEMPLATES = {"privacy.html": """{% extends "base.html" %}
 <h2>Removing your account</h2>
 <p>Email <a href="mailto:vemmsunj@gmail.com">vemmsunj@gmail.com</a> to ask for your account to be removed. Removing an account deletes its sightings, likes, follows, and log entries. Reports and held posts awaiting review are kept as moderation records and aren't deleted with the account.</p>
 <h2>Advertising and data sales</h2>
-<p>VEMMSUNJ has no advertising, and it does not sell personal data.</p>
+<p>SkyMap X has no advertising, and it does not sell personal data.</p>
 <h2>Contact</h2>
 <p>Questions about this page or the site: <a href="mailto:vemmsunj@gmail.com">vemmsunj@gmail.com</a>.</p>
 {% endblock %}
