@@ -5868,8 +5868,8 @@ def _calendar_render():
 
 # ---------- Offline support (installable app) ----------
 MANIFEST = {
-    "name": "VEMMSUNJ",
-    "short_name": "VEMMSUNJ",
+    "name": "SkyMap X",
+    "short_name": "SkyMap X",
     "start_url": "/",
     "display": "standalone",
     "background_color": "#0A0D12",
@@ -5950,8 +5950,8 @@ self.addEventListener("fetch", function (event) {
 
 self.addEventListener("push", function (event) {
   var data = {};
-  try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: "VEMMSUNJ has an update." }; }
-  event.waitUntil(self.registration.showNotification(data.title || "VEMMSUNJ", {
+  try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: "SkyMap X has an update." }; }
+  event.waitUntil(self.registration.showNotification(data.title || "SkyMap X", {
     body: data.body || "", icon: "/icon.svg", badge: "/icon.svg", data: { url: data.url || "/" }
   }));
 });
@@ -10478,7 +10478,7 @@ PLANET_PROFILE_TEMPLATES = {"planet.html": """{% extends "base.html" %}
   btn.addEventListener('click', function () {
     var url = location.href;
     if (navigator.share) {
-      navigator.share({ title: 'VEMMSUNJ', text: text, url: url }).catch(function () {});
+      navigator.share({ title: 'SkyMap X', text: text, url: url }).catch(function () {});
       return;
     }
     if (navigator.clipboard) {
@@ -11834,7 +11834,7 @@ def _json_sightings():
 def _json_home():
     first = get_db().execute("SELECT id, name, latitude, longitude FROM listings WHERE id = 1").fetchone()
     return {
-        "name": "VEMMSUNJ",
+        "name": "SkyMap X",
         "about": "Sky-watching map for observatories, satellite passes, planets, and sightings.",
         "sky_tonight": _safe("sky tonight", lambda: sky_tonight(first)) if first else None,
         "pages": "/api/pages",
