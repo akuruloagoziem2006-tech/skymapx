@@ -17,7 +17,7 @@ COLUMNS = ("id", "source", "external_id", "event_type", "title", "summary", "sta
 # Expected collection cadence per source, in minutes. Sources without an entry get 'no_cadence_set'.
 SOURCE_CADENCE_MIN = {"launch_library_2": 30}
 MAX_LIMIT = 100
-FRESHNESS_NOTE = ("'current' means VEMMSUNJ collected this source recently. It does not mean the "
+FRESHNESS_NOTE = ("'current' means SkyMap X collected this source recently. It does not mean the "
                   "provider published new information; see source_updated_at for that.")
 
 

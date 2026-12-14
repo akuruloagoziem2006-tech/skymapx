@@ -3,7 +3,7 @@ SKYSCOPE_HTML = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>VEMMSUNJ · Satellite view</title>
+<title>SkyMap X · Satellite view</title>
 <style>
 html,body{margin:0;height:100%;background:#040507;color:#c9d6e3;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow:hidden}
 #scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
@@ -40,7 +40,7 @@ input[type=text]{cursor:text;width:100%;box-sizing:border-box;margin-bottom:6px}
 </head>
 <body>
 <canvas id="scene"></canvas>
-<div id="top">VEMMSUNJ · SATELLITE VIEW <a href="/globe">globe</a><a href="/tracker">tracker</a><a href="/">home</a></div>
+<div id="top">SKYMAP X · SATELLITE VIEW <a href="/globe">globe</a><a href="/tracker">tracker</a><a href="/">home</a></div>
 <div id="status">Loading satellite positions…</div>
 
 <div id="left" class="panel">

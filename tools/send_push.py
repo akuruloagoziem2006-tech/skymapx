@@ -53,7 +53,7 @@ def send_test(cur, subs):
     for endpoint, p256dh, auth, place_id, alerts in subs:
         try:
             webpush(subscription_info={"endpoint": endpoint, "keys": {"p256dh": p256dh, "auth": auth}},
-                    data=json.dumps({"title": "VEMMSUNJ test", "body": "Notifications are working.", "url": "/notify"}),
+                    data=json.dumps({"title": "SkyMap X test", "body": "Notifications are working.", "url": "/notify"}),
                     vapid_private_key=load_vapid(), vapid_claims=dict(CLAIMS))
             sent += 1
         except WebPushException as e:

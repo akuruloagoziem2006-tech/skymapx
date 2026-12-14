@@ -6028,7 +6028,7 @@ def notify_page():
     key = os.environ.get("VAPID_PUBLIC_KEY", "")
     html = ('{% extends "base.html" %}{% block content %}'
             '<h1>Notifications</h1>'
-            '<p class="meta">Get a browser notification when Kp reaches 5 (aurora possible), or when a bright satellite passes over your chosen place within the hour. At most one of each kind per day. On iPhone, add VEMMSUNJ to your home screen first (iOS 16.4 or later).</p>'
+            '<p class="meta">Get a browser notification when Kp reaches 5 (aurora possible), or when a bright satellite passes over your chosen place within the hour. At most one of each kind per day. On iPhone, add SkyMap X to your home screen first (iOS 16.4 or later).</p>'
             '<label for="push-place">Place</label><select id="push-place">' + opts + '</select>'
             '<p><label><input type="checkbox" id="push-aurora" checked> Aurora possible (Kp 5 or higher)</label></p>'
             '<p><label><input type="checkbox" id="push-pass" checked> Bright satellite pass (peak 40 degrees or higher)</label></p>'
