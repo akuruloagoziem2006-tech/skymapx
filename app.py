@@ -550,8 +550,8 @@ TEMPLATES = {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% if title and title != "SkyMap X" %}{{ title }} · {% endif %}SkyMap X — Sky-watching map</title>
-<meta name="description" content="VEMMSUNJ is a sky-watching map for observatories and dark-sky spots, with satellite passes, planets, aurora forecasts, and sightings from people who log what they see.">
-<meta property="og:title" content="VEMMSUNJ: sky-watching map">
+<meta name="description" content="SkyMap X is a sky-watching map for observatories and dark-sky spots, with satellite passes, planets, aurora forecasts, and sightings from people who log what they see.">
+<meta property="og:title" content="SkyMap X: sky-watching map">
 <meta property="og:description" content="Find dark-sky places, check tonight's satellite passes and planets, and log what you saw.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://skymapx.onrender.com/">
@@ -559,7 +559,7 @@ TEMPLATES = {
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="VEMMSUNJ: sky-watching map">
+<meta name="twitter:title" content="SkyMap X: sky-watching map">
 <meta name="twitter:description" content="Find dark-sky places, check tonight's satellite passes and planets, and log what you saw.">
 <meta name="twitter:image" content="https://skymapx.onrender.com/static/share.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -5836,7 +5836,7 @@ def planet_events_ics():
                   f"DTSTART:{start.strftime(fmt)}",
                   f"DTEND:{end.strftime(fmt)}",
                   f"SUMMARY:{e['planet']}: {e['event']}",
-                  "DESCRIPTION:Geocentric planet event from VEMMSUNJ, calculated from NASA DE421. Dates are approximate to a day.",
+                  "DESCRIPTION:Geocentric planet event from SkyMap X, calculated from NASA DE421. Dates are approximate to a day.",
                   "END:VEVENT"]
     lines += ["END:VCALENDAR", ""]
     return Response("\r\n".join(lines), mimetype="text/calendar",
@@ -7399,7 +7399,7 @@ def require_login():
     if request.path.endswith("/image.svg") and request.path.startswith("/posts/"):
         return None
     if request.path.startswith("/api/"):
-        return jsonify({"error": "Log in to use VEMMSUNJ."}), 401
+        return jsonify({"error": "Log in to use SkyMap X."}), 401
     if request.method == "GET":
         session["next"] = request.full_path.rstrip("?")
     return redirect("/login")
@@ -9272,7 +9272,7 @@ SKYVIEW_TEMPLATES = {"skyview.html": r"""{% extends "base.html" %}
     {% for pl in places %}<option value="{{ pl['id'] }}" {% if pl['id'] == place['id'] %}selected{% endif %}>{{ pl['name'] }}</option>{% endfor %}
   </select>
   <div class="actions"><button class="btn quiet" type="button" onclick="svLocate()">Use my location</button></div>
-  <p class="meta">A place uses its public coordinates. Use my location asks your browser for your position, and sends those coordinates to VEMMSUNJ only to calculate the sky above you. They aren't stored.</p>
+  <p class="meta">A place uses its public coordinates. Use my location asks your browser for your position, and sends those coordinates to SkyMap X only to calculate the sky above you. They aren't stored.</p>
 </div>
 <script type="application/json" id="sv-places">{{ places|tojson }}</script>
 <div class="sv-bar">
@@ -10269,7 +10269,7 @@ def vm_health():
 def vm_server_error(e):
     body = ("<!doctype html><html lang='en'><meta charset='utf-8'>"
             "<meta name='viewport' content='width=device-width, initial-scale=1'>"
-            "<title>VEMMSUNJ: temporary problem</title>"
+            "<title>SkyMap X: temporary problem</title>"
             "<h1>Something went wrong</h1>"
             "<p>The page couldn't load. Please try again in a minute.</p>"
             "<p><a href='/'>Go to the home page</a></p></html>")
@@ -10411,7 +10411,7 @@ def planet_profile(name):
     share_text = (f"{name} from {place['name']}"
                   + (f" at {best.strftime('%H:%M')} UTC" if best else "")
                   + (f", magnitude {row['mag']}" if row and row.get("mag") is not None else "")
-                  + ". Found on VEMMSUNJ.")
+                  + ". Found on SkyMap X.")
     return render_template("planet.html", name=name, place=place, row=row, best=best,
                            now=now.strftime("%H:%M"), share_text=share_text,
                            title=name, section="planets")
@@ -10438,7 +10438,7 @@ def planet_calendar(name):
         f"DTSTART:{start.strftime(fmt)}",
         f"DTEND:{end.strftime(fmt)}",
         f"SUMMARY:{summary}",
-        "DESCRIPTION:Highest point of the planet in the sky, from VEMMSUNJ. Times are UTC.",
+        "DESCRIPTION:Highest point of the planet in the sky, from SkyMap X. Times are UTC.",
         "END:VEVENT", "END:VCALENDAR", ""
     ])
     return Response(body, mimetype="text/calendar",
@@ -10598,7 +10598,7 @@ def solar_activity():
 SPACE_NOW_HTML = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>VEMMSUNJ: Space now</title>
+<title>SkyMap X: Space now</title>
 <style>
 html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 system-ui,sans-serif;overflow:hidden}
 #scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
@@ -11053,7 +11053,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       addRow("Status", ev.status.replace("_", " "));
       addRow("Launch time (UTC)", ev.event_time || "unknown");
       addRow("Provider updated (UTC)", ev.source_updated_at || "unknown");
-      addRow("Collected by VEMMSUNJ (UTC)", ev.fetched_at || "unknown");
+      addRow("Collected by SkyMap X (UTC)", ev.fetched_at || "unknown");
       addRow("Evidence", ev.evidence_type.replace("_", " "));
       addRow("Launch site", "Latitude " + ev.location_lat + ", longitude " + ev.location_lon);
       addRow("Source", "Launch Library 2 (provider data, not telemetry)");
@@ -11654,7 +11654,7 @@ def hold_reason(body, cfg):
 def moderation_page(title, message):
     body = ("<!doctype html><html lang='en'><meta charset='utf-8'>"
             "<meta name='viewport' content='width=device-width, initial-scale=1'>"
-            f"<title>VEMMSUNJ: {escape(title)}</title><h1>{escape(title)}</h1>"
+            f"<title>SkyMap X: {escape(title)}</title><h1>{escape(title)}</h1>"
             f"<p>{escape(message)}</p><p><a href='/posts'>Back to sightings</a></p></html>")
     return Response(body, mimetype="text/html")
 
