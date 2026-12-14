@@ -3851,7 +3851,8 @@ AURORA_TEMPLATES = {"aurora.html": """{% extends "base.html" %}
 HOME_TEMPLATES = {"home.html": """{% extends "base.html" %}
 {% block content %}
 <section class="hero">
-  <h1 class="hero-title">VEMMSUNJ</h1>
+  <h1 class="hero-title">SkyMap X</h1>
+  <p class="hero-lede">Explore beyond the visible.</p>
   <p class="hero-lede">VEMMSUNJ is named for the eight planets, in order: Venus, Earth, Mercury, Mars, Saturn, Uranus, Neptune, Jupiter. Check where they are tonight, find a dark sky, and log what you see.</p>
   <div class="actions">
     <a class="btn" href="/listings">Explore places</a>
@@ -9892,7 +9893,8 @@ HOME_NEW_TEMPLATES = {"home.html": """{% extends "base.html" %}
   {% endif %}
   {% if slides %}
   {% endif %}
-  <h1 class="hero-title">VEMMSUNJ</h1>
+  <h1 class="hero-title">SkyMap X</h1>
+  <p class="hero-lede">Explore beyond the visible.</p>
   <p class="hero-lede">Explore the night sky. Track satellites. Discover the universe.</p>
   <p class="meta">Find observing places, see tonight's passes and planets, and record what you see.</p>
   <div class="actions">
