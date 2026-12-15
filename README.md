@@ -1,6 +1,12 @@
-# VEMMSUNJ
+# SkyMap X
 
-VEMMSUNJ is a sky-watching map for observatories, satellite passes, and sightings. It lists observatories and dark-sky viewing spots, shows when satellites and planets are visible from each place, and lets people log what they saw. When a sighting includes a place and time, the app checks which satellites were sunlit and above the horizon, and Gemini picks the most likely match from that list.
+*Explore beyond the visible.*
+
+SkyMap X is a free space intelligence and exploration platform. Its flagship, **Space Now**, shows what is happening in space right now and lets you explore those events in an interactive 3D Solar System.
+
+Live site: https://vemmsunj.onrender.com (the Render service is named skymapx).
+
+SkyMap X began as VEMMSUNJ, a sky-watching map for observatories, satellite passes, and sightings. It lists observatories and dark-sky viewing spots, shows when satellites and planets are visible from each place, and lets people log what they saw. When a sighting includes a place and time, the app checks which satellites were sunlit and above the horizon, and Gemini picks the most likely match from that list.
 
 ## Features
 
@@ -14,7 +20,7 @@ VEMMSUNJ is a sky-watching map for observatories, satellite passes, and sighting
 
 **Navigation**
 - The top bar links to Places, Map, Sightings, and Log in.
-- Tapping **VEMMSUNJ** opens a menu with every page, Red light, and Log in or My log.
+- Tapping **SkyMap X** opens a menu with every page, Red light, and Log in or My log.
 - Red light mode switches the whole site to red tones for dark-adapted eyes. It stays on in that browser until turned off.
 
 **Places**
