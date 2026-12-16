@@ -11538,7 +11538,9 @@ def api_space_summary():
             label = "predicted" if r["evidence_type"] == "predicted" else "reported by NOAA"
             items.append({"kind": "space weather", "title": r["title"],
                           "detail": f"{label}, issued {r['source_updated_at']}"
-                                    + (f", valid until {r['window_end']}" if r.get("window_end") else ""),
+                                    + (f", valid until {r['window_end']}"
+                                       + (" (expired)" if r["window_end"] < now.isoformat(timespec="minutes") else "")
+                                       if r.get("window_end") else ""),
                           "link": r["source_url"] or "/aurora"})
         sources["noaa"] = {"ok": True, "time": now.isoformat(timespec="minutes")}
     except Exception as e:
