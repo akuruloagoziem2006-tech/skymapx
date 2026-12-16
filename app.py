@@ -4268,6 +4268,21 @@ def planets_at(place, when):
 from space_now.api import register_space_routes
 register_space_routes(app, get_db)
 
+@app.route("/api/cron/noaa-alerts", methods=["GET", "POST"])
+def cron_noaa_alerts():
+    secret = os.environ.get("CRON_SECRET")
+    if not secret or request.headers.get("Authorization") != f"Bearer {secret}":
+        abort(401)
+    from space_now.noaa_collector import collect_noaa_alerts
+    db = connect()
+    try:
+        _extra_schema_5()
+        summary = collect_noaa_alerts(db, datetime.now(timezone.utc).isoformat(timespec="minutes"))
+    finally:
+        db.close()
+    return jsonify(summary), (502 if summary["error"] else 200)
+
+
 @app.route("/api/cron/space-launches", methods=["GET", "POST"])
 def cron_space_launches():
     secret = os.environ.get("CRON_SECRET")
