@@ -11529,12 +11529,16 @@ def api_space_summary():
         items.append({"kind": "eclipses", "title": ec["name"], "detail": ec["when"], "link": "/calendar"})
     try:
         noaa_rows = get_db().execute(
-            "SELECT title, status, evidence_type, event_time, source_updated_at, source_url FROM space_events "
+            "SELECT title, status, evidence_type, event_time, source_updated_at, source_url, raw_data FROM space_events "
             "WHERE source = ? ORDER BY source_updated_at DESC LIMIT 3", ("noaa_swpc_alerts",)).fetchall()
+        import json as _json
         for r in noaa_rows:
+            r = dict(r)
+            r["window_end"] = _json.loads(r.pop("raw_data") or "{}").get("window_end")
             label = "predicted" if r["evidence_type"] == "predicted" else "reported by NOAA"
             items.append({"kind": "space weather", "title": r["title"],
-                          "detail": f"{label}, issued {r['source_updated_at']}",
+                          "detail": f"{label}, issued {r['source_updated_at']}"
+                                    + (f", valid until {r['window_end']}" if r.get("window_end") else ""),
                           "link": r["source_url"] or "/aurora"})
         sources["noaa"] = {"ok": True, "time": now.isoformat(timespec="minutes")}
     except Exception as e:
