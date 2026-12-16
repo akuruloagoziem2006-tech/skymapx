@@ -11527,6 +11527,19 @@ def api_space_summary():
         sources["eclipses"] = {"ok": False, "time": None}
     for ec in eclipses[:1]:
         items.append({"kind": "eclipses", "title": ec["name"], "detail": ec["when"], "link": "/calendar"})
+    try:
+        noaa_rows = get_db().execute(
+            "SELECT title, status, evidence_type, event_time, source_updated_at, source_url FROM space_events "
+            "WHERE source = ? ORDER BY source_updated_at DESC LIMIT 3", ("noaa_swpc_alerts",)).fetchall()
+        for r in noaa_rows:
+            label = "predicted" if r["evidence_type"] == "predicted" else "reported by NOAA"
+            items.append({"kind": "space weather", "title": r["title"],
+                          "detail": f"{label}, issued {r['source_updated_at']}",
+                          "link": r["source_url"] or "/aurora"})
+        sources["noaa"] = {"ok": True, "time": now.isoformat(timespec="minutes")}
+    except Exception as e:
+        print(f"summary noaa error: {e}", flush=True)
+        sources["noaa"] = {"ok": False, "time": None}
     data = {"time": now.isoformat(timespec="minutes"),
             "kp": kp["kp"] if kp else None, "kp_level": kp["level"] if kp else None,
             "attention": items, "sources": sources}
