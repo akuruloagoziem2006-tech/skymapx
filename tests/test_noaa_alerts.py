@@ -36,6 +36,27 @@ class NormalizeAlert(unittest.TestCase):
         self.assertIn("window_end", row["raw_data"])
         self.assertIn("2026-12-15T15:00+00:00", row["raw_data"])
 
+    def test_extended_warning_with_now_valid_until(self):
+        rec = {"product_id": "K04W", "issue_datetime": "2026-12-04 23:13:00",
+               "message": ("Serial Number: 5461\nIssue Time: 2026 Dec 04 2313 UTC\n"
+                           "EXTENDED WARNING: Geomagnetic K-index of 4 expected\n"
+                           "Valid From: 2026 Dec 04 0429 UTC\n"
+                           "Now Valid Until: 2026 Dec 05 1200 UTC\n")}
+        row = normalize_alert(rec, FETCHED)
+        self.assertEqual(row["external_id"], "5461:K04W")
+        self.assertEqual(row["event_time"], "2026-12-04T04:29+00:00")
+        self.assertIn("2026-12-05T12:00+00:00", row["raw_data"])
+
+    def test_watch_without_window_is_accepted_as_a_forecast(self):
+        rec = {"product_id": "A20F", "issue_datetime": "2026-12-02 17:03:10",
+               "message": ("Serial Number: 1142\nIssue Time: 2026 Dec 02 1703 UTC\n"
+                           "WATCH: Geomagnetic Storm Category G1 Predicted\n"
+                           "Dec 04:  G1 (Minor)   Dec 05:  G1 (Minor)\n")}
+        row = normalize_alert(rec, FETCHED)
+        self.assertEqual(row["status"], "scheduled")
+        self.assertEqual(row["evidence_type"], "predicted")
+        self.assertEqual(row["event_time"], "2026-12-02T17:03+00:00")
+
     def test_observed_alert_is_completed_official(self):
         rec = copy.deepcopy(WARNING)
         rec["product_id"] = "K04A"

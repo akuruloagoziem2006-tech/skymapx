@@ -57,9 +57,11 @@ def normalize_alert(record, fetched_at):
     if m:
         summary_line = m.group(2).strip()
     window_start = window_end = None
-    if product in ("K04W", "K05W", "A20F"):
+    if product in ("K04W", "K05W"):
         window_start = parse_noaa_time(_field(message, "Valid From"))
-        window_end = parse_noaa_time(_field(message, "Valid To"))
+        end_label = "Now Valid Until" if re.search(r"^Now Valid Until:", message, re.M) else "Valid To"
+        window_end = parse_noaa_time(_field(message, end_label))
+    # A watch (A20F) gives a per-day forecast with no window: its event time is its issue time.
     return {
         "source": SOURCE,
         "external_id": f"{serial}:{product}",
