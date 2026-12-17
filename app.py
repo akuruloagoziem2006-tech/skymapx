@@ -10664,7 +10664,6 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
 <div id="info" class="box"><button id="close" style="float:right">Close</button><h3 id="iname"></h3><div id="irows"></div></div>
 <div id="dock" class="box"></div>
 <div id="bar" class="box">Loading satellite positions...</div>
-<div id="legend" class="box" style="position:fixed;left:6px;right:6px;bottom:310px;top:auto;z-index:2;font-size:11px;padding:3px 7px"><strong>Launches:</strong> <span style="color:#FFE600">&#9679;</span> scheduled &middot; <span style="color:#FF2BD6">&#9679;</span> in progress &middot; <span style="color:#FF8A00">&#9679;</span> delayed &middot; <span style="color:#FFFFFF">&#9679;</span> completed &middot; <span style="color:#B9A2FF">&#9679;</span> unconfirmed</div>
 <div id="rotate" role="dialog" aria-label="Rotate your phone">
   <div class="card">
     <span class="icon">&#8635;</span>
@@ -11029,7 +11028,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       return;
     }
     var k = obj.userData.kind;
-    launchPins.forEach(function (pin) { var b = pin.userData.baseScale || [0.055, 0.085]; var f = pin === obj ? 1.6 : 1; pin.scale.set(b[0] * f, b[1] * f, 1); pin.renderOrder = pin === obj ? 999 : pin.renderOrder; });
+    [].forEach(function (pin) { var b = pin.userData.baseScale || [0.055, 0.085]; var f = pin === obj ? 1.6 : 1; pin.scale.set(b[0] * f, b[1] * f, 1); pin.renderOrder = pin === obj ? 999 : pin.renderOrder; });
     view.dist = k === "satellite" ? 1.2 : (k === "planet" ? 0.7 : (k === "moon" ? 0.25 : (k === "launch" ? 0.9 : (k === "sun" ? 4 : 3.2))));
     if (k === "satellite" && !orbitAll) showOrbit(obj);
     else if (k === "planet" && !orbitAll) showMoonRings(obj);
@@ -11191,50 +11190,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       })
       .catch(function () {});
   }
-  var launchGroup = new THREE.Group(); scene.add(launchGroup);
-  var launchPins = [];
-  var LAUNCH_COLOURS = { scheduled: "#FFE600", in_progress: "#FF2BD6", delayed: "#FF8A00", completed: "#FFFFFF", unconfirmed: "#B9A2FF" };
-  function setLaunches(events) {
-    launchPins.forEach(function (m) { launchGroup.remove(m); });
-    launchPins = [];
-    var siteCount = {};
-    (events || []).forEach(function (ev) {
-      if (ev.location_lat === null || ev.location_lon === null) { return; }
-      var colour = LAUNCH_COLOURS[ev.status] || LAUNCH_COLOURS.unconfirmed;
-      var pc = document.createElement("canvas"); pc.width = 64; pc.height = 96;
-      var pg = pc.getContext("2d");
-      pg.beginPath(); pg.arc(32, 30, 22, 0, Math.PI * 2); pg.fillStyle = colour; pg.fill();
-      pg.lineWidth = 5; pg.strokeStyle = "#ffffff"; pg.stroke();
-      pg.beginPath(); pg.moveTo(22, 46); pg.lineTo(42, 46); pg.lineTo(32, 90); pg.closePath();
-      pg.fillStyle = colour; pg.fill(); pg.lineWidth = 4; pg.stroke();
-      var m = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(pc), depthTest: false, transparent: true }));
-      m.scale.set(0.055, 0.085, 1);
-      var la = ev.location_lat * Math.PI / 180, lo = ev.location_lon * Math.PI / 180, rr = 1.06;
-      var key = ev.location_lat.toFixed(3) + "," + ev.location_lon.toFixed(3);
-      var n = (siteCount[key] = (siteCount[key] || 0) + 1) - 1;
-      var ang = n * 0.9, spread = n === 0 ? 0 : 0.006 * Math.ceil(n / 4);
-      lo += spread * Math.cos(ang); la += spread * Math.sin(ang);
-      m.position.set(Math.cos(la) * Math.cos(lo) * rr, Math.sin(la) * rr, -Math.cos(la) * Math.sin(lo) * rr);
-      m.center.set(0.5, 0);
-      m.renderOrder = 10 + n;
-      m.userData = { kind: "launch", name: ev.title, event: ev, baseScale: [0.055, 0.085] };
-      launchGroup.add(m);
-      launchPins.push(m);
-    });
-    launchList = launchPins;
-    rebuildDock();
-  }
   var launchList = [];
-  function loadLaunches() {
-    fetch("/api/space-now/events?type=rocket_launch&limit=100", { cache: "no-store" })
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        setLaunches(d.events || []);
-        var n = launchPins.length;
-        barEl.textContent = n + " launch pins from " + (d.events || []).length + " stored launches. " + barEl.textContent;
-      })
-      .catch(function (e) { barEl.textContent = "Launch events not loaded: " + e + ". " + barEl.textContent; });
-  }
   function loadSpace() {
     fetch("/api/space-now", { cache: "no-store" })
       .then(function (r) { return r.json(); })
@@ -11366,8 +11322,6 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
   loadSummary();
   setInterval(loadSummary, 15 * 60 * 1000);
   loadMoons();
-  loadLaunches();
-  setInterval(loadLaunches, 15 * 60 * 1000);
   rebuildDock();
   setInterval(loadGlobe, 5 * 60 * 1000);
   setInterval(loadSpace, 15 * 60 * 1000);
