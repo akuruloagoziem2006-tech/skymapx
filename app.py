@@ -11235,6 +11235,36 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       })
       .catch(function (e) { barEl.textContent = "Launch events not loaded: " + e + ". " + barEl.textContent; });
   }
+  function loadSpaceWeatherList() {
+    fetch("/api/space-now/events?type=geomagnetic_storm&limit=3", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var now = new Date();
+        var box = document.getElementById("kp");
+        var old = document.getElementById("kp-noaa");
+        if (old) { old.remove(); }
+        var wrap = document.createElement("div");
+        wrap.id = "kp-noaa";
+        wrap.style.marginTop = "6px";
+        var head = document.createElement("strong");
+        head.textContent = "Space weather (NOAA)";
+        wrap.appendChild(head);
+        (d.events || []).forEach(function (ev) {
+          var line = document.createElement("div");
+          var ended = ev.raw_data && ev.raw_data.window_end && new Date(ev.raw_data.window_end) < now;
+          var label = ev.evidence_type === "predicted" ? "predicted" : "reported by NOAA";
+          line.textContent = ev.title + " \u2013 " + label + (ended ? " (expired)" : "");
+          wrap.appendChild(line);
+        });
+        if (!(d.events || []).length) {
+          var none = document.createElement("div");
+          none.textContent = "No NOAA alerts stored yet.";
+          wrap.appendChild(none);
+        }
+        box.appendChild(wrap);
+      })
+      .catch(function () { /* the planet and Kp text is already shown */ });
+  }
   function loadSpace() {
     fetch("/api/space-now", { cache: "no-store" })
       .then(function (r) { return r.json(); })
@@ -11243,6 +11273,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
         var list = (d.planets || []).map(function (p) { return p.name + " " + p.distance_au + " AU"; }).join(", ");
         var kp = (d.kp !== null && d.kp !== undefined) ? "Kp " + d.kp + " (" + (d.kp_level || "") + "). " : "";
         kpEl.textContent = kp + "Planets from Earth: " + list + ".";
+        loadSpaceWeatherList();
         if (d.time) { barEl.textContent = barEl.textContent.replace(/ Snapshot [^.]*\\. /, " Snapshot " + ageText(d.time) + ". "); }
       })
       .catch(function () { kpEl.textContent = "Planet and Kp data could not be loaded."; });
