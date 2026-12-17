@@ -10712,6 +10712,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
   scene.add(satGroup); scene.add(planetGroup); scene.add(labelGroup); scene.add(orbitGroup);
   var moonGroup = new THREE.Group(); scene.add(moonGroup);
   var moonList = [], moonsBy = {}, moonsLoaded = false;
+  var rocketList = [];
   var PLANET_KM = { Earth: 6371, Mercury: 2440, Venus: 6052, Mars: 3390, Jupiter: 69911, Saturn: 58232, Uranus: 25362, Neptune: 24622 };
 
   // Stars
@@ -11298,6 +11299,16 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       var ang = u.sign * 2 * Math.PI * simSec / (u.period * 86400) + u.phase;
       var c = u.body.position;
       m.position.set(c.x + u.rr * Math.cos(ang), c.y, c.z + u.rr * Math.sin(ang));
+    });
+    rocketList.forEach(function (rk) {
+      var ud = rk.userData;
+      var t0 = ud.launchSec, t = simSec - t0;
+      var ASCENT = 8 * 60, ALT = 400 / 6371;
+      if (t < 0 || t > ASCENT) { rk.visible = t < 0 ? false : true; rk.position.copy(ud.orbitPos); return; }
+      var f = t / ASCENT;
+      var rr = 1 + ALT * f;
+      rk.visible = true;
+      rk.position.copy(ud.padDir.clone().multiplyScalar(rr));
     });
     if (sunV) sunMesh.position.copy(dirVec(sunV, 8));
     sunMesh.rotation.y = 2 * Math.PI * simSec / (25 * 86400);
