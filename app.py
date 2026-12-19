@@ -11072,6 +11072,16 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       addRow("Evidence", ev.evidence_type.replace("_", " "));
       addRow("Launch site", "Latitude " + ev.location_lat + ", longitude " + ev.location_lon);
       addRow("Source", "Launch Library 2 (provider data, not telemetry)");
+    } else if (ud.kind === "rocket") {
+      var rev = ud.event;
+      addRow("Status", rev.status.replace("_", " "));
+      addRow("Launch time (UTC)", rev.event_time || "unknown");
+      addRow("Provider updated (UTC)", rev.source_updated_at || "unknown");
+      addRow("Collected by SkyMap X (UTC)", rev.fetched_at || "unknown");
+      addRow("Evidence", rev.evidence_type.replace("_", " "));
+      var pad = (rev.related_objects || []).filter(function (r) { return r.kind === "pad"; })[0];
+      addRow("Launch pad", pad ? pad.name : "unknown");
+      addRow("Schematic", "Illustration only. Not the actual flight path or telemetry.");
     } else if (ud.kind === "moon") {
       addRow("Parent", ud.parent);
       addRow("Orbit period", ud.period.toFixed(2) + " days" + (ud.retro ? " (retrograde)" : ""));
