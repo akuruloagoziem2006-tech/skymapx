@@ -11192,6 +11192,36 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       .catch(function () {});
   }
   var launchList = [];
+  var rocketGroup = new THREE.Group(); scene.add(rocketGroup);
+  function setRockets(events) {
+    rocketList.forEach(function (rk) { rocketGroup.remove(rk); });
+    rocketList.length = 0;
+    var nowSec = Date.now() / 1000, horizon = nowSec + 24 * 3600;
+    (events || []).forEach(function (ev) {
+      if (ev.status !== "scheduled" || ev.location_lat === null || ev.location_lon === null) { return; }
+      var launchMs = Date.parse(ev.event_time);
+      if (isNaN(launchMs)) { return; }
+      var launchSec = launchMs / 1000;
+      if (launchSec > horizon) { return; }
+      var la = ev.location_lat * Math.PI / 180, lo = ev.location_lon * Math.PI / 180;
+      var padDir = new THREE.Vector3(Math.cos(la) * Math.cos(lo), Math.sin(la), -Math.cos(la) * Math.sin(lo));
+      var rk = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10),
+        new THREE.MeshBasicMaterial({ color: 0xFFE600 }));
+      rk.userData = { kind: "rocket", name: ev.title, event: ev, launchSec: launchSec,
+        padDir: padDir, orbitPos: padDir.clone().multiplyScalar(1 + 400 / 6371) };
+      rk.position.copy(padDir.clone().multiplyScalar(1.06));
+      rk.visible = false;
+      rocketGroup.add(rk);
+      rocketList.push(rk);
+    });
+    rebuildDock();
+  }
+  function loadRockets() {
+    fetch("/api/space-now/events?type=rocket_launch&limit=100", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { setRockets(d.events || []); })
+      .catch(function () { /* rockets are optional: the scene keeps its other bodies */ });
+  }
   function loadSpace() {
     fetch("/api/space-now", { cache: "no-store" })
       .then(function (r) { return r.json(); })
@@ -11333,6 +11363,8 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
   loadSummary();
   setInterval(loadSummary, 15 * 60 * 1000);
   loadMoons();
+  loadRockets();
+  setInterval(loadRockets, 15 * 60 * 1000);
   rebuildDock();
   setInterval(loadGlobe, 5 * 60 * 1000);
   setInterval(loadSpace, 15 * 60 * 1000);
