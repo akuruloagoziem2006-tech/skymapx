@@ -10664,7 +10664,11 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
 <div id="top" class="box"><strong>Space now</strong> &middot; <a href="/globe">globe</a><a href="/space-weather">space weather</a><a href="/">home</a></div>
 <div id="kp" class="box">Loading planets and Kp...</div>
 <div id="explore-links" class="box" style="position:fixed;left:6px;right:6px;top:124px;bottom:auto;z-index:2;font-size:11px;padding:3px 7px;box-sizing:border-box" data-desk="right"><strong>Explore:</strong> <a href="/tracker">Satellite tracker</a> · <a href="/planets">Planets</a> · <a href="/calendar">Calendar</a> · <a href="/posts">Sightings</a></div>
-<div id="summary" class="box"><button id="sumtoggle" type="button">What's happening now ▾</button><div id="sumbody"><div id="sumtext"></div><strong style="display:block;margin-top:6px">What deserves your attention</strong><ul id="sumlist" style="margin:4px 0 0 16px;padding:0;font-size:12px"></ul></div></div>
+<div id="summary" class="box"><button id="sumtoggle" type="button">What's happening now ▾</button><div id="sumbody"><div id="sumtext"></div><strong style="display:block;margin-top:6px">What deserves your attention</strong><ul id="sumlist" style="margin:4px 0 0 16px;padding:0;font-size:12px"></ul><div style="margin-top:8px;border-top:1px solid #2f3f5a;padding-top:6px;font-size:11px;color:#9fb0c4"><div id="fresh-planets">Planets: checking...</div>
+<div id="fresh-sats">Satellites: checking...</div>
+<div id="fresh-events">Attention list: checking...</div>
+<div style="margin-top:6px;padding-top:4px;border-top:1px solid #2f3f5a"><strong>Seasonal guide, December 2026</strong> (fixed dates, not live readings)<br>Geminids: peak on 13-14 December, one of the strongest showers of the year, best after 22:00 local time.<br>Winter solstice: 21 December, the shortest day in the northern hemisphere.<br>Europa Clipper: NASA reports Jupiter gives the spacecraft a gravity boost on its way to Europa.</div>
+</div></div></div>
 <div id="info" class="box"><button id="close" style="float:right">Close</button><h3 id="iname"></h3><div id="irows"></div></div>
 <div id="dock" class="box"></div>
 <div id="bar" class="box">Loading satellite positions...</div>
@@ -11385,12 +11389,6 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
   requestAnimationFrame(frame);
 })();
 </script>
-<div id="fresh" style="position:fixed;left:6px;right:6px;top:auto;bottom:58px;z-index:2;font-size:11px;line-height:1.35;color:#9fb0c4;box-sizing:border-box"><button id="fresh-toggle" type="button" style="width:100%;text-align:left;background:rgba(8,12,20,.86);color:#9fb0c4;border:1px solid #2f3f5a;border-radius:6px;padding:3px 8px;font:inherit;cursor:pointer">Data freshness ▾</button><div id="fresh-body" style="display:none;margin-top:4px;background:rgba(8,12,20,.9);border-radius:8px;padding:5px 9px;max-height:30vh;overflow:auto">
-<div id="fresh-planets">Planets: checking...</div>
-<div id="fresh-sats">Satellites: checking...</div>
-<div id="fresh-events">Attention list: checking...</div>
-<div style="margin-top:6px;padding-top:4px;border-top:1px solid #2f3f5a"><strong>Seasonal guide, December 2026</strong> (fixed dates, not live readings)<br>Geminids: peak on 13-14 December, one of the strongest showers of the year, best after 22:00 local time.<br>Winter solstice: 21 December, the shortest day in the northern hemisphere.<br>Europa Clipper: NASA reports Jupiter gives the spacecraft a gravity boost on its way to Europa.</div>
-</div></div>
 <script>
 (function () {
   function age(iso) {
@@ -11449,10 +11447,6 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
   window.addEventListener("resize", placeAboveDock);
   window.addEventListener("resize", placeAboveDock);
   setTimeout(placeAboveDock, 300);
-  document.getElementById("fresh-toggle").addEventListener("click", function () {
-    var b = document.getElementById("fresh-body");
-    b.style.display = b.style.display === "block" ? "none" : "block";
-  });
   refresh();
   setInterval(refresh, 5 * 60 * 1000);
 })();
