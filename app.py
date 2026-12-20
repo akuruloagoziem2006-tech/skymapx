@@ -6271,6 +6271,10 @@ def api_globe_sat():
 @app.route("/api/globe")
 def api_globe():
     try:
+        if PRECOMPUTED_ONLY:
+            body = cache_get("globe-snap-v1", 10**9)
+            if body:
+                return Response(body, mimetype="application/json")
         return jsonify(globe_snapshot())
     except requests.RequestException as e:
         print(f"globe tle error: {e}", flush=True)
