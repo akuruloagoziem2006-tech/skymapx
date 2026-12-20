@@ -10635,7 +10635,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
 #bar{bottom:6px;left:6px;right:6px;font-size:11px;color:#9fb0c4}
 @media (min-width:601px){
   #top{top:12px;left:14px;right:auto;font-size:14px}
-  #explore-links{left:auto !important;right:14px !important;width:360px !important;top:124px;font-size:12px}
+  #explore-links{left:auto !important;right:14px !important;width:360px !important;top:12px;font-size:12px}
   #kp{top:12px;left:auto;right:14px;width:360px;font-size:12px;max-height:40vh}
   #info{left:14px;right:auto;bottom:auto;top:90px;width:300px;max-height:60vh;font-size:13px}
   #dock{left:auto;right:14px;bottom:50px;width:480px;font-size:12px;max-height:40vh}
@@ -10662,9 +10662,8 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
 </style></head><body>
 <canvas id="scene"></canvas>
 <div id="top" class="box"><strong>Space now</strong> &middot; <a href="/globe">globe</a><a href="/space-weather">space weather</a><a href="/">home</a></div>
-<div id="kp" class="box">Loading planets and Kp...</div>
-<div id="explore-links" class="box" style="position:fixed;left:6px;right:6px;top:124px;bottom:auto;z-index:2;font-size:11px;padding:3px 7px;box-sizing:border-box" data-desk="right"><strong>Explore:</strong> <a href="/tracker">Satellite tracker</a> · <a href="/planets">Planets</a> · <a href="/calendar">Calendar</a> · <a href="/posts">Sightings</a></div>
-<div id="summary" class="box"><button id="sumtoggle" type="button">What's happening now ▾</button><div id="sumbody"><div id="sumtext"></div><strong style="display:block;margin-top:6px">What deserves your attention</strong><ul id="sumlist" style="margin:4px 0 0 16px;padding:0;font-size:12px"></ul><div style="margin-top:8px;border-top:1px solid #2f3f5a;padding-top:6px;font-size:11px;color:#9fb0c4"><div id="fresh-planets">Planets: checking...</div>
+<div id="explore-links" class="box" style="position:fixed;left:6px;right:6px;top:84px;bottom:auto;z-index:2;font-size:11px;padding:3px 7px;box-sizing:border-box" data-desk="right"><strong>Explore:</strong> <a href="/tracker">Satellite tracker</a> · <a href="/planets">Planets</a> · <a href="/calendar">Calendar</a> · <a href="/posts">Sightings</a></div>
+<div id="summary" class="box"><button id="sumtoggle" type="button">What's happening now ▾</button><div id="sumbody"><div id="kp" style="font-size:12px;margin-bottom:6px">Loading planets and Kp...</div><div id="sumtext"></div><strong style="display:block;margin-top:6px">What deserves your attention</strong><ul id="sumlist" style="margin:4px 0 0 16px;padding:0;font-size:12px"></ul><div style="margin-top:8px;border-top:1px solid #2f3f5a;padding-top:6px;font-size:11px;color:#9fb0c4"><div id="fresh-planets">Planets: checking...</div>
 <div id="fresh-sats">Satellites: checking...</div>
 <div id="fresh-events">Attention list: checking...</div>
 <div style="margin-top:6px;padding-top:4px;border-top:1px solid #2f3f5a"><strong>Seasonal guide, December 2026</strong> (fixed dates, not live readings)<br>Geminids: peak on 13-14 December, one of the strongest showers of the year, best after 22:00 local time.<br>Winter solstice: 21 December, the shortest day in the northern hemisphere.<br>Europa Clipper: NASA reports Jupiter gives the spacecraft a gravity boost on its way to Europa.</div>
