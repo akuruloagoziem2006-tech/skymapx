@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-14T23:13+00:00",
+ "generated": "2026-12-21T13:27+00:00",
  "source": "Wikimedia Commons (freely licensed files only)",
  "photos": {
   "iss": {
@@ -17,11 +17,11 @@
    "title": "File:Chinese Tiangong Space Station.jpg"
   },
   "hubble": {
-   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/James_Webb_Space_Telescope_Mirror37.jpg/960px-James_Webb_Space_Telescope_Mirror37.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "page": "https://commons.wikimedia.org/wiki/File:James_Webb_Space_Telescope_Mirror37.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/NASA-HS201427a-HubbleUltraDeepField2014-20140603.jpg/960px-NASA-HS201427a-HubbleUltraDeepField2014-20140603.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "page": "https://commons.wikimedia.org/wiki/File:NASA-HS201427a-HubbleUltraDeepField2014-20140603.jpg",
    "licence": "Public domain",
-   "credit": "NASA/MSFC/David Higginbotham/Emmett Given",
-   "title": "File:James Webb Space Telescope Mirror37.jpg"
+   "credit": "NASA, ESA, H. Teplitz and M. Rafelski (IPAC/Caltech), A. Koekemoer (STScI), R. Windhorst (Arizona State University), and Z. Levay (STScI)",
+   "title": "File:NASA-HS201427a-HubbleUltraDeepField2014-20140603.jpg"
   },
   "sentinel-2": {
    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/South_Georgia_Island_as_seen_by_Sentinel-2.jpg/960px-South_Georgia_Island_as_seen_by_Sentinel-2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -38,11 +38,11 @@
    "title": "File:Elephant Island by Landsat 8.jpeg"
   },
   "terra": {
-   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Rub%27_al_Khali_%28Arabian_Empty_Quarter%29_sand_dunes_imaged_by_Terra_%28EOS_AM-1%29.jpg/960px-Rub%27_al_Khali_%28Arabian_Empty_Quarter%29_sand_dunes_imaged_by_Terra_%28EOS_AM-1%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "page": "https://commons.wikimedia.org/wiki/File:Rub%27_al_Khali_(Arabian_Empty_Quarter)_sand_dunes_imaged_by_Terra_(EOS_AM-1).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Satellite_image_of_New_Zealand_in_December_2002.jpg/960px-Satellite_image_of_New_Zealand_in_December_2002.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "page": "https://commons.wikimedia.org/wiki/File:Satellite_image_of_New_Zealand_in_December_2002.jpg",
    "licence": "Public domain",
-   "credit": "NASA/GSFC/METI/ERSDAC/JAROS, and U.S./Japan ASTER Science Team",
-   "title": "File:Rub' al Khali (Arabian Empty Quarter) sand dunes imaged by Terra (EOS AM-1).jpg"
+   "credit": "Jacques Descloitres, MODIS Land Rapid Response Team at NASA GSFC",
+   "title": "File:Satellite image of New Zealand in December 2002.jpg"
   },
   "aqua": {
    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Balkan_Fires%2C_Earth_from_Aqua_%28EOS_PM-1%29_%282007-07-25%29.jpg/960px-Balkan_Fires%2C_Earth_from_Aqua_%28EOS_PM-1%29_%282007-07-25%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
