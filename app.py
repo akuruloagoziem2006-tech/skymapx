@@ -1177,7 +1177,7 @@ header.site nav.topnav a, header.site nav.topnav button {
   text-decoration: none; font-size: .95rem; white-space: nowrap;
 }
 header.site nav.topnav a:hover { color: var(--text); }
-header.site nav.topnav a[aria-current="page"] { color: var(--text); text-decoration: underline; text-underline-offset: .3em; }
+header.site nav.topnav a[aria-current="page"] { color: #FFFFFF; text-decoration: underline; text-underline-offset: .3em; }
 header.site nav.topnav button { min-height: 40px; padding: .3rem .7rem; }
 body { padding-bottom: 0 !important; }
 @media (max-width: 560px) {
@@ -1256,7 +1256,7 @@ header.site { width: 100%; }
     font-size: 1.45rem;
     letter-spacing: .01em;
   }
-  header.site .tagline { font-size: .9rem; color: #FFFFFF; opacity: 1; }
+  header.site .tagline, header.site .steps { font-size: .9rem; color: #FFFFFF; opacity: 1; }
   header.site nav.topnav a {
     position: relative;
     padding: .35rem 0;
