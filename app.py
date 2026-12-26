@@ -1458,7 +1458,7 @@ main {
 /* Phones: the photo shows clearly behind the title; a lighter shade and stronger photo */
 @media (max-width: 899px) {
   .hero-shade {
-    background: linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.45) 50%, rgba(255,255,255,.80) 100%) !important;
+    background: linear-gradient(180deg, rgba(255,255,255,.88) 0%, rgba(255,255,255,.62) 50%, rgba(255,255,255,.85) 100%) !important;
   }
   .hero-slide.is-on { opacity: .85 !important; }
 }
