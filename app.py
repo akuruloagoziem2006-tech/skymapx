@@ -11033,6 +11033,35 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
     });
   }
 
+  var eventTarget = new THREE.Object3D(); scene.add(eventTarget);
+  function focusEvent(ev) {
+    var t = null;
+    if (ev.location_lat !== null && ev.location_lon !== null) {
+      var la = ev.location_lat * Math.PI / 180, lo = ev.location_lon * Math.PI / 180;
+      eventTarget.position.set(Math.cos(la) * Math.cos(lo) * 1.06, Math.sin(la) * 1.06, -Math.cos(la) * Math.sin(lo) * 1.06);
+      eventTarget.userData = { kind: "event", name: ev.title, event: ev };
+      t = eventTarget;
+    } else if (ev.event_type === "geomagnetic_storm" || ev.event_type === "celestial_event") {
+      t = sunMesh;
+    }
+    if (t) { select(t); }
+    showEventDetail(ev);
+  }
+  function showEventDetail(ev) {
+    var box = document.getElementById("info");
+    inameEl.textContent = ev.title;
+    irowsEl.textContent = "";
+    addRow("Category", ev.event_type.replace(/_/g, " "));
+    addRow("Status", ev.status.replace(/_/g, " "));
+    addRow("Evidence", ev.evidence_type.replace(/_/g, " "));
+    addRow("Event time (UTC)", ev.event_time || "not provided");
+    addRow("Provider updated (UTC)", ev.source_updated_at || "not provided");
+    addRow("Collected by SkyMap X (UTC)", ev.fetched_at || "not provided");
+    var hasPlace = ev.location_lat !== null && ev.location_lon !== null;
+    addRow("Location", hasPlace ? "Shown on the Earth" : (ev.event_type === "geomagnetic_storm" || ev.event_type === "celestial_event" ? "Solar event: the Sun is shown" : "No reliable location: details only"));
+    if (ev.event_type === "rocket_launch") { addRow("Note", "Illustrative pad marker. Not a flight path or telemetry."); }
+    box.style.display = "block";
+  }
   function select(obj) {
     selected = obj; focusObj = obj;
     if (!obj) {
@@ -11044,7 +11073,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
     }
     var k = obj.userData.kind;
     [].forEach(function (pin) { var b = pin.userData.baseScale || [0.055, 0.085]; var f = pin === obj ? 1.6 : 1; pin.scale.set(b[0] * f, b[1] * f, 1); pin.renderOrder = pin === obj ? 999 : pin.renderOrder; });
-    view.dist = k === "satellite" ? 1.2 : (k === "planet" ? 0.7 : (k === "moon" ? 0.25 : (k === "launch" ? 0.9 : (k === "sun" ? 4 : 3.2))));
+    view.dist = k === "satellite" ? 1.2 : (k === "planet" ? 0.7 : (k === "moon" ? 0.25 : ((k === "launch" || k === "event") ? 0.9 : (k === "sun" ? 4 : 3.2))));
     if (k === "satellite" && !orbitAll) showOrbit(obj);
     else if (k === "planet" && !orbitAll) showMoonRings(obj);
     else if (k === "moon" && !orbitAll) showMoonRings(obj.userData.body);
