@@ -565,6 +565,8 @@ TEMPLATES = {
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#0A0D12">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/static/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
@@ -5893,7 +5895,8 @@ MANIFEST = {
     "display": "standalone",
     "background_color": "#0A0D12",
     "theme_color": "#0A0D12",
-    "icons": [{"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}],
+    "icons": [{"src": "/static/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+              {"src": "/static/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}],
 }
 
 ICON_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
@@ -5971,7 +5974,7 @@ self.addEventListener("push", function (event) {
   var data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: "SkyMap X has an update." }; }
   event.waitUntil(self.registration.showNotification(data.title || "SkyMap X", {
-    body: data.body || "", icon: "/icon.svg", badge: "/icon.svg", data: { url: data.url || "/" }
+    body: data.body || "", icon: "/static/icon-192.png", badge: "/static/favicon-32.png", data: { url: data.url || "/" }
   }));
 });
 self.addEventListener("notificationclick", function (event) {
