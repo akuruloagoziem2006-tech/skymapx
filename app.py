@@ -1786,7 +1786,7 @@ if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js"); 
   {% for s in recent %}
   <article class="entry">
     <div class="meta">
-      <strong>{{ s['author'] }}</strong>{% if s['author'] == 'VEMMSUNJ' %} · Example{% endif %}{% if s['author'] == 'VEMMSUNJ_BOT' %} · Automated, predicted passes not observations{% endif %}
+      <strong>{% if s['author'] == 'VEMMSUNJ_BOT' %}SkyMap X{% else %}{{ s['author'] }}{% endif %}</strong>{% if s['author'] == 'VEMMSUNJ' %} · Example{% endif %}
       · {{ s['created_at'] }}{% if s['listing_name'] %} at {{ s['listing_name'] }}{% endif %}
     </div>
     <p>{{ s['body'] }}</p>
