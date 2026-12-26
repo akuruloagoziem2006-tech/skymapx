@@ -1070,7 +1070,7 @@ main > section.hero {
   width: 100vw !important; max-width: 100vw !important;
   margin: 0 0 1.5rem calc(50% - 50vw) !important;
   border: 0 !important; border-radius: 0 !important;
-  background: #0a0d12 !important;
+  background: #FFFFFF !important;
   min-height: 420px !important; overflow: hidden !important;
   padding: 3.5rem max(1.25rem, calc((100vw - 1280px) / 2 + 2.5rem)) 3rem !important;
   display: flex !important; flex-direction: column !important; justify-content: center !important;
@@ -1239,7 +1239,7 @@ header.site { width: 100%; }
     background-attachment: fixed;
   }
   header.site {
-    background: rgba(10, 13, 18, 0.82);
+    background: #1F5FBF;
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     position: sticky;
