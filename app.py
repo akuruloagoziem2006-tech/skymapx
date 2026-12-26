@@ -1077,7 +1077,8 @@ main > section.hero {
 }
 main > section.hero > *:not(.hero-slides):not(.hero-shade) { position: relative; z-index: 2; }
 main > section.hero .hero-title { color: #0B0F16 !important; text-shadow: 0 0 10px rgba(255,255,255,.9); }
-main > section.hero .hero-lede, main > section.hero .meta { color: #0B0F16 !important; font-weight: 500; text-shadow: 0 0 8px rgba(255,255,255,.9); }
+main > section.hero .hero-lede { color: #0B0F16 !important; font-weight: 500; text-shadow: 0 0 8px rgba(255,255,255,.9); }
+main > section.hero .meta { color: #0B0F16 !important; font-size: 1rem !important; font-weight: 500; text-shadow: 0 0 8px rgba(255,255,255,.9); }
 main > section.hero .hero-slides { display: block !important; position: absolute !important; inset: 0 !important; z-index: 0 !important; }
 main > section.hero .btn.quiet { color: #111418 !important; border-color: #5A6270 !important; background: rgba(255,255,255,.7) !important; }
 main > section.hero .hero-shade { display: block !important; position: absolute !important; inset: 0 !important; z-index: 1 !important;
