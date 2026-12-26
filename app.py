@@ -1449,7 +1449,7 @@ main {
   .hero-slides, .hero-shade { display: block !important; }
   .hero { position: relative; overflow: hidden; }
   .hero-shade {
-    background: linear-gradient(180deg, rgba(8,11,17,.85) 0%, rgba(8,11,17,.78) 55%, rgba(8,11,17,.92) 100%) !important;
+    background: linear-gradient(180deg, rgba(255,255,255,.88) 0%, rgba(255,255,255,.78) 55%, rgba(255,255,255,.92) 100%) !important;
   }
   .hero-slide.is-on { opacity: .42; }
 }
@@ -1458,7 +1458,7 @@ main {
 /* Phones: the photo shows clearly behind the title; a lighter shade and stronger photo */
 @media (max-width: 899px) {
   .hero-shade {
-    background: linear-gradient(180deg, rgba(8,11,17,.45) 0%, rgba(8,11,17,.38) 50%, rgba(8,11,17,.72) 100%) !important;
+    background: linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.45) 50%, rgba(255,255,255,.80) 100%) !important;
   }
   .hero-slide.is-on { opacity: .85 !important; }
 }
