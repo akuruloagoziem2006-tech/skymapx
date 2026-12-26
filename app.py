@@ -1166,9 +1166,10 @@ header.site .brandbox { display: block; margin-bottom: .5rem; }
 header.site nav.topnav {
   display: flex !important; flex-wrap: wrap; gap: .15rem .9rem; align-items: center;
   width: 100%; border-top: 1px solid var(--rule); padding-top: .5rem;
+  background: #000000; border-radius: 6px; padding-left: .6rem; padding-right: .6rem; padding-bottom: .4rem;
 }
 header.site nav.topnav a, header.site nav.topnav button {
-  display: inline-flex; align-items: center; min-height: 40px; color: var(--muted);
+  display: inline-flex; align-items: center; min-height: 40px; color: #FFFFFF;
   text-decoration: none; font-size: .95rem; white-space: nowrap;
 }
 header.site nav.topnav a:hover { color: var(--text); }
