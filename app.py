@@ -1134,7 +1134,7 @@ header.site { position: relative; z-index: 2000; }
 /* Redesign: homepage, cards, and bottom navigation */
 .hero { padding: 1.5rem 0 1.2rem; border-bottom: 1px solid var(--rule); }
 .hero-lede { font-size: 1.2rem; color: var(--text); margin: .3rem 0 .4rem; }
-.sky-tonight { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 0 10px 10px 0; padding: 1rem 1.1rem; margin: 1.6rem 0 0; }
+.sky-tonight { background: #FFFFFF; color: #111418; border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 0 10px 10px 0; padding: 1rem 1.1rem; margin: 1.6rem 0 0; }
 .sky-tonight h2 { margin-top: 0; border: 0; padding: 0; }
 .sky-grid { display: grid; grid-template-columns: 1fr; gap: .6rem; margin: .6rem 0 .8rem; }
 @media (min-width: 640px) { .sky-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -1408,7 +1408,7 @@ main {
 .hero-slide.is-on { opacity: .55; }
 .hero-shade {
   position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: linear-gradient(90deg, rgba(8,11,17,.94) 0%, rgba(8,11,17,.72) 45%, rgba(8,11,17,.35) 100%);
+  background: linear-gradient(90deg, rgba(255,255,255,.94) 0%, rgba(255,255,255,.72) 45%, rgba(255,255,255,.35) 100%);
 }
 @media (min-width: 900px) {
   .hero {
