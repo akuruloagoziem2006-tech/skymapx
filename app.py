@@ -1256,7 +1256,7 @@ header.site { width: 100%; }
     font-size: 1.45rem;
     letter-spacing: .01em;
   }
-  header.site .tagline { font-size: .82rem; opacity: .8; }
+  header.site .tagline { font-size: .9rem; color: #FFFFFF; opacity: 1; }
   header.site nav.topnav a {
     position: relative;
     padding: .35rem 0;
