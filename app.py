@@ -1077,6 +1077,7 @@ main > section.hero {
 }
 main > section.hero > *:not(.hero-slides):not(.hero-shade) { position: relative; z-index: 2; }
 main > section.hero .hero-slides { display: block !important; position: absolute !important; inset: 0 !important; z-index: 0 !important; }
+main > section.hero .btn.quiet { color: #111418 !important; border-color: #5A6270 !important; background: rgba(255,255,255,.7) !important; }
 main > section.hero .hero-shade { display: block !important; position: absolute !important; inset: 0 !important; z-index: 1 !important;
   background: linear-gradient(90deg, rgba(8,11,17,.92) 0%, rgba(8,11,17,.6) 55%, rgba(8,11,17,.3) 100%) !important; }
 @media (max-width: 700px) {
@@ -1300,7 +1301,7 @@ header.site { width: 100%; }
   .hero-title { font-size: 4.2rem; letter-spacing: -.02em; }
   .hero-lede { font-size: 1.5rem; max-width: 46rem; }
   .sky-tonight, .near-card, .step-card, .place-card, .composer, .stat {
-    background: linear-gradient(180deg, rgba(23, 28, 36, 0.92), rgba(16, 20, 27, 0.92));
+    background: #FFFFFF; color: #111418;
     border: 1px solid var(--rule);
     border-radius: 14px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
