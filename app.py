@@ -1502,14 +1502,11 @@ main h2[id], details[id] { scroll-margin-top: 1rem; }
   <nav class="topnav" aria-label="Main navigation">
     <a href="/" {% if section == 'home' %}aria-current="page"{% endif %}>Home</a>
     <a href="/listings" {% if section == 'places' %}aria-current="page"{% endif %}>Places</a>
-    <a href="/map" {% if section == 'map' %}aria-current="page"{% endif %}>Map</a>
     <a href="/skyview?place=1" {% if section == 'compass' %}aria-current="page"{% endif %}>Sky</a>
     <a href="/tracker" {% if section == 'tracker' %}aria-current="page"{% endif %}>Tracker</a>
     <a href="/posts" {% if section == 'posts' %}aria-current="page"{% endif %}>Sightings</a>
     <a href="/calendar" {% if section == 'calendar' %}aria-current="page"{% endif %}>Calendar</a>
     <a href="/globe" {% if section == 'globe' %}aria-current="page"{% endif %}>Globe</a>
-    <a href="/aurora" {% if section == 'aurora' %}aria-current="page"{% endif %}>Aurora</a>
-    <a href="/planets" {% if section == 'planets' %}aria-current="page"{% endif %}>Planets</a>
     <a href="/space" {% if section == 'space-now' %}aria-current="page"{% endif %}>Space now</a>
     <a href="/notify" {% if section == 'notify' %}aria-current="page"{% endif %}>Notify me</a>
     <a href="/space-weather" {% if section == 'space' %}aria-current="page"{% endif %}>Space weather</a>
@@ -1715,6 +1712,7 @@ if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js"); 
 
 "places.html": """{% extends "base.html" %}
 {% block content %}
+<p><a href="/map">Open the map</a></p>
 <h1>{{ title }}</h1>
 <nav class="tabs seg">
   <a href="/listings?category=observatory" {% if category == 'observatory' %}aria-current="page"{% endif %}>Observatories</a>
@@ -11577,6 +11575,7 @@ SPACE_WEATHER_TEMPLATES = {"space_weather.html": """{% extends "base.html" %}
 {% block content %}
 <h1>Space weather</h1>
 <p class="meta">Geomagnetic activity from NOAA's Space Weather Prediction Center. Updated every 15 minutes.</p>
+<p><a href="/aurora">Aurora forecast</a> · <a href="/planets">Planets</a></p>
 {% if kp is not none %}
 <div class="place"><strong>Kp {{ kp }} · {{ level }}</strong>
 <div class="meta">Last reading {{ when }} UTC</div></div>
