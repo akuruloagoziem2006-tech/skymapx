@@ -2219,7 +2219,7 @@ fetch("/api/listings")
 {% for p in posts|fresh_posts %}
 <article class="entry" id="post-{{ p[\'id\'] }}">
   <div class="meta">
-    <strong>{{ p['author'] }}</strong>
+    <strong>{% if p['author'] == 'VEMMSUNJ_BOT' %}SkyMap X{% else %}{{ p['author'] }}{% endif %}</strong>
     {% if p['author'] == 'VEMMSUNJ' %}<span class="meta">Example</span>{% endif %}
     {% if p['author'] == 'VEMMSUNJ_BOT' %}<span class="meta">Automated</span> <span class="meta">· predicted passes, not observations</span>{% endif %}
     <span class="meta">· posted {{ p['created_at']|age }}</span>
