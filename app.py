@@ -570,16 +570,16 @@ TEMPLATES = {
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #0A0D12;
-  --surface: #151A22;
-  --text: #E9E6DC;
-  --muted: #8C929C;
-  --accent: #C9553A;
-  --accent-text: #FFF6F0;
-  --rule: #2A313C;
+  --bg: #FFFFFF;
+  --surface: #F3F5F8;
+  --text: #111418;
+  --muted: #5A6270;
+  --accent: #1F5FBF;
+  --accent-text: #FFFFFF;
+  --rule: #D5DAE2;
   --serif: "Fraunces", Georgia, serif;
   --sans: "Atkinson Hyperlegible", system-ui, sans-serif;
-  color-scheme: dark;
+  color-scheme: light;
 }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 1.0625rem/1.55 var(--sans); }
@@ -589,6 +589,7 @@ h2 { font-size: 1.3rem; }
 h2 a { color: var(--text); text-decoration: none; }
 a { color: var(--accent); }
 header.site {
+  background: #1F5FBF; color: #FFFFFF;
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
   gap: .6rem 1rem; padding: .9rem 1.25rem; border-bottom: 1px solid var(--rule);
 }
@@ -597,8 +598,8 @@ header.site {
 .tagline { color: var(--muted); font-size: .92rem; }
 a.btn { text-decoration: none; display: inline-block; }
 header nav { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; }
-header nav a { color: var(--muted); text-decoration: none; }
-header nav a:hover { color: var(--text); }
+header nav a { color: #FFFFFF; text-decoration: none; }
+header nav a:hover { color: #FFFFFF; text-decoration: underline; }
 header nav a[aria-current="page"] { color: var(--text); text-decoration: underline; text-underline-offset: .3em; }
 .tabs { display: flex; gap: 1.2rem; margin: 0 0 1.2rem; }
 .tabs a { color: var(--muted); text-decoration: none; }
