@@ -10670,7 +10670,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
 <canvas id="scene"></canvas>
 <div id="top" class="box"><strong>Space now</strong> &middot; <a href="/globe">globe</a><a href="/space-weather">space weather</a><a href="/">home</a></div>
 <div id="explore-links" class="box" style="position:fixed;left:6px;right:6px;top:84px;bottom:auto;z-index:2;font-size:11px;padding:3px 7px;box-sizing:border-box" data-desk="right"><strong>Explore:</strong> <a href="/tracker">Satellite tracker</a> · <a href="/planets">Planets</a> · <a href="/calendar">Calendar</a> · <a href="/posts">Sightings</a></div>
-<div id="summary" class="box"><button id="sumtoggle" type="button">What's happening now ▾</button><div id="sumbody"><div id="kp" style="font-size:12px;margin-bottom:6px">Loading planets and Kp...</div><div id="sumtext"></div><strong style="display:block;margin-top:6px">What deserves your attention</strong><ul id="sumlist" style="margin:4px 0 0 16px;padding:0;font-size:12px"></ul><div style="margin-top:8px;border-top:1px solid #2f3f5a;padding-top:6px;font-size:11px;color:#9fb0c4"><div id="fresh-planets">Planets: checking...</div>
+<div id="summary" class="box"><button id="sumtoggle" type="button">What's happening now ▾</button><div id="sumbody"><div id="kp" style="font-size:12px;margin-bottom:6px">Loading planets and Kp...</div><div id="sumtext"></div><div id="evlist" style="margin:6px 0"></div><strong style="display:block;margin-top:6px">What deserves your attention</strong><ul id="sumlist" style="margin:4px 0 0 16px;padding:0;font-size:12px"></ul><div style="margin-top:8px;border-top:1px solid #2f3f5a;padding-top:6px;font-size:11px;color:#9fb0c4"><div id="fresh-planets">Planets: checking...</div>
 <div id="fresh-sats">Satellites: checking...</div>
 <div id="fresh-events">Attention list: checking...</div>
 <div style="margin-top:6px;padding-top:4px;border-top:1px solid #2f3f5a"><strong>Seasonal guide, December 2026</strong> (fixed dates, not live readings)<br>Geminids: peak on 13-14 December, one of the strongest showers of the year, best after 22:00 local time.<br>Winter solstice: 21 December, the shortest day in the northern hemisphere.<br>Europa Clipper: NASA reports Jupiter gives the spacecraft a gravity boost on its way to Europa.</div>
@@ -11275,6 +11275,36 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       .then(function (d) { setRockets(d.events || []); })
       .catch(function () { /* rockets are optional: the scene keeps its other bodies */ });
   }
+  function loadEventList() {
+    fetch("/api/space-now/events?limit=8", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var box = document.getElementById("evlist");
+        box.textContent = "";
+        (d.events || []).forEach(function (ev) {
+          var row = document.createElement("button");
+          row.type = "button";
+          row.style.cssText = "display:block;width:100%;text-align:left;background:#fff;color:#111418;border:1px solid #D5DAE2;border-radius:8px;padding:6px 8px;margin:4px 0;font:inherit;font-size:12px;cursor:pointer";
+          var t = document.createElement("strong");
+          t.textContent = ev.title;
+          var meta = document.createElement("div");
+          meta.textContent = ev.event_type.replace(/_/g, " ") + " · " + ev.status.replace(/_/g, " ") + " · " + ev.evidence_type.replace(/_/g, " ");
+          row.appendChild(t);
+          row.appendChild(meta);
+          row.addEventListener("click", function () { focusEvent(ev); });
+          box.appendChild(row);
+        });
+        if (!(d.events || []).length) {
+          var none = document.createElement("div");
+          none.textContent = "No stored events yet.";
+          box.appendChild(none);
+        }
+      })
+      .catch(function () {
+        var box = document.getElementById("evlist");
+        box.textContent = "Events are unavailable right now.";
+      });
+  }
   function loadSpace() {
     fetch("/api/space-now", { cache: "no-store" })
       .then(function (r) { return r.json(); })
@@ -11416,6 +11446,8 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
   loadSummary();
   setInterval(loadSummary, 15 * 60 * 1000);
   loadMoons();
+  loadEventList();
+  setInterval(loadEventList, 15 * 60 * 1000);
   loadRockets();
   setInterval(loadRockets, 15 * 60 * 1000);
   rebuildDock();
