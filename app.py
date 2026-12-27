@@ -11045,6 +11045,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       t = sunMesh;
     }
     if (t) { select(t); }
+    window.eventDetailOpen = true;
     showEventDetail(ev);
   }
   function showEventDetail(ev) {
@@ -11093,6 +11094,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
   }
   function updateInfo() {
     if (!selected) return;
+    if (window.eventDetailOpen) return;
     var ud = selected.userData;
     irowsEl.textContent = "";
     if (ud.kind === "satellite") {
@@ -11386,7 +11388,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
     view = { az: 0.6, el: 0.3, dist: 3.6 };
     select(null);
   });
-  document.getElementById("close").addEventListener("click", function () { select(null); });
+  document.getElementById("close").addEventListener("click", function () { window.eventDetailOpen = false; select(null); });
 
   function frame(now) {
     var dt = Math.min(0.1, (now - lastT) / 1000);
