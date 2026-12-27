@@ -11044,6 +11044,11 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
     } else if (ev.event_type === "geomagnetic_storm" || ev.event_type === "celestial_event") {
       t = sunMesh;
     }
+    if (t === eventTarget) {
+      var nrm = eventTarget.position.clone().normalize();
+      view.el = Math.asin(nrm.y);
+      view.az = Math.atan2(nrm.x, nrm.z);
+    }
     if (t) { select(t); }
     window.eventDetailOpen = true;
     showEventDetail(ev);
