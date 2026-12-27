@@ -10742,7 +10742,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
   })();
 
   // Earth: blue marble texture when it loads, a plain ocean colour until then
-  var earthMat = new THREE.MeshPhongMaterial({ color: 0x2c6aa0, shininess: 10 });
+  var earthMat = new THREE.MeshPhongMaterial({ color: 0x2c6aa0, shininess: 10, emissive: 0x0c1f3a });
   var tl = new THREE.TextureLoader();
   tl.crossOrigin = "anonymous";
   tl.load("https://unpkg.com/three-globe@2.31.0/example/img/earth-blue-marble.jpg",
