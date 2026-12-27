@@ -10742,7 +10742,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
   })();
 
   // Earth: blue marble texture when it loads, a plain ocean colour until then
-  var earthMat = new THREE.MeshPhongMaterial({ color: 0x2c6aa0, shininess: 10, emissive: 0x0c1f3a });
+  var earthMat = new THREE.MeshPhongMaterial({ color: 0x2c6aa0, shininess: 10 });
   var tl = new THREE.TextureLoader();
   tl.crossOrigin = "anonymous";
   tl.load("https://unpkg.com/three-globe@2.31.0/example/img/earth-blue-marble.jpg",
@@ -11079,7 +11079,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
     }
     var k = obj.userData.kind;
     [].forEach(function (pin) { var b = pin.userData.baseScale || [0.055, 0.085]; var f = pin === obj ? 1.6 : 1; pin.scale.set(b[0] * f, b[1] * f, 1); pin.renderOrder = pin === obj ? 999 : pin.renderOrder; });
-    view.dist = k === "satellite" ? 1.2 : (k === "planet" ? 0.7 : (k === "moon" ? 0.25 : ((k === "launch" ? 0.9 : (k === "event" ? 2.4 : (k === "sun" ? 4 : 3.2))))));
+    view.dist = k === "satellite" ? 1.2 : (k === "planet" ? 0.7 : (k === "moon" ? 0.25 : ((k === "launch" ? 0.9 : (k === "event" ? 3.6 : (k === "sun" ? 4 : 3.2))))));
     if (k === "satellite" && !orbitAll) showOrbit(obj);
     else if (k === "planet" && !orbitAll) showMoonRings(obj);
     else if (k === "moon" && !orbitAll) showMoonRings(obj.userData.body);
