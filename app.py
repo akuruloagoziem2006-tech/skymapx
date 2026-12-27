@@ -11278,9 +11278,12 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       .catch(function () { /* rockets are optional: the scene keeps its other bodies */ });
   }
   function loadEventList() {
-    fetch("/api/space-now/events?limit=8", { cache: "no-store" })
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
+    Promise.all([
+      fetch("/api/space-now/events?type=rocket_launch&limit=6", { cache: "no-store" }).then(function (r) { return r.json(); }),
+      fetch("/api/space-now/events?type=geomagnetic_storm&limit=2", { cache: "no-store" }).then(function (r) { return r.json(); })
+    ])
+      .then(function (parts) {
+        var d = { events: (parts[0].events || []).concat(parts[1].events || []) };
         var box = document.getElementById("evlist");
         box.textContent = "";
         (d.events || []).forEach(function (ev) {
