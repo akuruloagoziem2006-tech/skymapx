@@ -2947,7 +2947,13 @@ GLOBE_TEMPLATES = {"globe.html": """{% extends "base.html" %}
         }
         data = d;
         mergeExtras();
-        if (!simElapsed) { simElapsed = Date.now() / 1000; }
+        // One continuous clock: move it by the change in snapshot time, so a refresh never jumps satellites.
+        var newSnapMs = Date.parse(d.fetched_at);
+        if (!isNaN(newSnapMs)) {
+          if (lastSnapMs) { simElapsed += (lastSnapMs - newSnapMs) / 1000; }
+          else { simElapsed = (Date.now() - newSnapMs) / 1000; }
+          lastSnapMs = newSnapMs;
+        }
         buildSatellites(d.satellites);
         renderList();
         updateInfo();
