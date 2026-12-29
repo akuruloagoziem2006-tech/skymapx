@@ -10927,7 +10927,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
         delete old[s.name];
       } else {
         var station = /ISS|CSS|TIANHE|MENGTIAN|WENTIAN|SHENZHOU|TIANZHOU|PROGRESS/i.test(s.name);
-        sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: drawSatTex(station ? "station" : "craft"), depthTest: true }));
+        sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: drawSatTex(station ? "station" : "craft"), depthTest: false, transparent: true }));
         var sz = station ? 0.09 : 0.065;
         sp.scale.set(sz, sz, 1);
         sp.userData = { kind: "satellite", name: s.name, norad: s.norad, group: s.group || "",
