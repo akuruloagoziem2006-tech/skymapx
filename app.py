@@ -11233,6 +11233,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
           a.style.color = "#8fb0cf";
           li.appendChild(a);
           li.appendChild(document.createTextNode(" – " + it.detail));
+          if (it.why) { var w = document.createElement("div"); w.textContent = it.why; w.style.cssText = "color:#9fb0c4;font-size:11px;margin-top:2px"; li.appendChild(w); }
           list.appendChild(li);
         });
         var names = { kp: "Space weather", planets: "Planet events", meteors: "Meteor peaks", eclipses: "Eclipses" };
