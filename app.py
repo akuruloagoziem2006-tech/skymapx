@@ -10642,6 +10642,9 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
 #bar{bottom:6px;left:6px;right:6px;font-size:11px;color:#9fb0c4}
 @media (min-width:601px){
   #top{top:12px;left:14px;right:auto;font-size:14px}
+  /* Touch targets: at least 44 px high on Space Now controls */
+  #evfilters button, #evlist button, #timeline button, #info button, #close { min-height:44px; min-width:44px; padding:8px 12px !important; font-size:13px !important; }
+  #explore-links a { display:inline-block; padding:10px 4px; }
   #explore-links{left:auto !important;right:14px !important;width:360px !important;top:12px;font-size:12px}
   #kp{top:12px;left:auto;right:14px;width:360px;font-size:12px;max-height:40vh}
   #info{left:14px;right:auto;bottom:auto;top:90px;width:300px;max-height:60vh;font-size:13px}
