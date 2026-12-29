@@ -11360,10 +11360,18 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
   }
   function loadEventList() {
     drawEventFilters();
-    var q = "limit=8" + (evFilter.type ? "&type=" + evFilter.type : "") + (evFilter.status ? "&status=" + evFilter.status : "");
-    fetch("/api/space-now/events?" + q, { cache: "no-store" })
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
+    var base = (evFilter.status ? "&status=" + evFilter.status : "");
+    var reqs = evFilter.type
+      ? [fetch("/api/space-now/events?limit=8&type=" + evFilter.type + base, { cache: "no-store" }).then(function (r) { return r.json(); })]
+      : ["rocket_launch", "geomagnetic_storm", "celestial_event"].map(function (t) {
+          return fetch("/api/space-now/events?limit=3&type=" + t + base, { cache: "no-store" }).then(function (r) { return r.json(); });
+        });
+    Promise.all(reqs)
+      .then(function (parts) {
+        var mixed = [];
+        parts.forEach(function (p) { mixed = mixed.concat(p.events || []); });
+        mixed.sort(function (a, b) { return (b.source_updated_at || "").localeCompare(a.source_updated_at || ""); });
+        var d = { events: mixed };
         var box = document.getElementById("evlist");
         box.textContent = "";
         (d.events || []).forEach(function (ev) {
