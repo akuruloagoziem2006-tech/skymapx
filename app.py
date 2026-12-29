@@ -2757,7 +2757,7 @@ GLOBE_TEMPLATES = {"globe.html": """{% extends "base.html" %}
       var pv = satellite.propagate(rec, new Date(elapsed * 1000));
       if (pv && pv.position) return [pv.position.x, pv.position.y, pv.position.z];
     }
-    return satPositionTrack(d, elapsed);
+    return null;
   }
   function groundPositionTrack(d, elapsed) {
     var g = d.ground, period = d.period_s;
