@@ -11573,8 +11573,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
           row("fresh-planets", "Planets: unavailable right now. Positions and Kp could not be calculated.");
           return;
         }
-        row("fresh-planets", "Planets: LIVE calculation from NASA DE421, made " + age(d.time) +
-          ". Kp reading from NOAA, " + (d.kp_time ? age(d.kp_time) : "time unknown") + ".");
+        row("fresh-planets", "Planets: " + st(d.time, 60) + ". Kp: " + st(d.kp_time, 180) + ".");
       })
       .catch(function () { row("fresh-planets", "Planets: unavailable right now."); });
     fetch("/api/globe", { cache: "no-store" })
@@ -11584,17 +11583,23 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
           row("fresh-sats", "Satellites: unavailable. Orbit data could not be loaded.");
           return;
         }
-        row("fresh-sats", "Satellites: positions calculated in your browser from orbit data (TLE). " +
-          "Orbit snapshot taken " + age(d.fetched_at) + ". Between snapshots, positions come from the orbit model, not new measurements.");
+        row("fresh-sats", "Satellites: " + st(d.fetched_at, 15) + " (orbit snapshot). Between snapshots, positions come from the orbit model.");
       })
       .catch(function () { row("fresh-sats", "Satellites: unavailable right now."); });
     fetch("/api/space-summary", { cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        row("fresh-events", "Attention list: PREDICTIONS (dates of events and peaks, not live readings). Built " +
-          age(d.time) + ".");
+        row("fresh-events", "Attention list: " + st(d.time, 15) + " (predictions, not live readings).");
       })
       .catch(function () { row("fresh-events", "Attention list: unavailable right now."); });
+  }
+  function st(iso, cadence) {
+    if (!iso) { return "time unknown"; }
+    var t = Date.parse(iso);
+    if (isNaN(t)) { return "time unknown"; }
+    var m = Math.max(0, Math.round((Date.now() - t) / 60000));
+    var state = m <= cadence ? "current" : (m <= 2 * cadence ? "delayed" : "stale");
+    return state + ", " + m + " min old (expected every " + cadence + " min)";
   }
   function placeAboveDock() {
     var fresh = document.getElementById("fresh");
