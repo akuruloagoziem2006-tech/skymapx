@@ -11721,6 +11721,16 @@ def api_space_summary():
     data = {"time": now.isoformat(timespec="minutes"),
             "kp": kp["kp"] if kp else None, "kp_level": kp["level"] if kp else None,
             "attention": items, "sources": sources}
+    for it in items:
+        if "why" not in it:
+            it["why"] = {"space weather": "Space weather can change aurora visibility.",
+                         "planets": "A scheduled planet event.",
+                         "meteors": "A meteor shower peak with a known date.",
+                         "eclipses": "A scheduled eclipse."}.get(it.get("kind"), "Listed for its scheduled date.")
+    if not items:
+        data["attention"] = [{"kind": "quiet", "title": "Nothing needs attention right now.",
+                              "detail": "No active storm, scheduled launch or eclipse is listed.",
+                              "link": "/space", "why": "The list only shows items that have a reason."}]
     out = json.dumps(data)
     cache_put("space-summary-v1", out)
     return Response(out, mimetype="application/json")
