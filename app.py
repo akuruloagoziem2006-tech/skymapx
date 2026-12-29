@@ -10670,7 +10670,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
 <canvas id="scene"></canvas>
 <div id="top" class="box"><strong>Space now</strong> &middot; <a href="/globe">globe</a><a href="/space-weather">space weather</a><a href="/">home</a></div>
 <div id="explore-links" class="box" style="position:fixed;left:6px;right:6px;top:84px;bottom:auto;z-index:2;font-size:11px;padding:3px 7px;box-sizing:border-box" data-desk="right"><strong>Explore:</strong> <a href="/tracker">Satellite tracker</a> · <a href="/planets">Planets</a> · <a href="/calendar">Calendar</a> · <a href="/posts">Sightings</a></div>
-<div id="summary" class="box"><button id="sumtoggle" type="button">What's happening now ▾</button><div id="sumbody"><div id="kp" style="font-size:12px;margin-bottom:6px">Loading planets and Kp...</div><div id="sumtext"></div><div id="evlist" style="margin:6px 0"></div><div id="timeline" style="margin:8px 0"></div><strong style="display:block;margin-top:6px">What deserves your attention</strong><ul id="sumlist" style="margin:4px 0 0 16px;padding:0;font-size:12px"></ul><div style="margin-top:8px;border-top:1px solid #2f3f5a;padding-top:6px;font-size:11px;color:#9fb0c4"><div id="fresh-planets">Planets: checking...</div>
+<div id="summary" class="box"><button id="sumtoggle" type="button">What's happening now ▾</button><div id="sumbody"><div id="kp" style="font-size:12px;margin-bottom:6px">Loading planets and Kp...</div><div id="sumtext"></div><div id="evfilters" style="margin:6px 0;font-size:11px"></div><div id="evlist" style="margin:6px 0"></div><div id="timeline" style="margin:8px 0"></div><strong style="display:block;margin-top:6px">What deserves your attention</strong><ul id="sumlist" style="margin:4px 0 0 16px;padding:0;font-size:12px"></ul><div style="margin-top:8px;border-top:1px solid #2f3f5a;padding-top:6px;font-size:11px;color:#9fb0c4"><div id="fresh-planets">Planets: checking...</div>
 <div id="fresh-sats">Satellites: checking...</div>
 <div id="fresh-events">Attention list: checking...</div>
 <div style="margin-top:6px;padding-top:4px;border-top:1px solid #2f3f5a"><strong>Seasonal guide, December 2026</strong> (fixed dates, not live readings)<br>Geminids: peak on 13-14 December, one of the strongest showers of the year, best after 22:00 local time.<br>Winter solstice: 21 December, the shortest day in the northern hemisphere.<br>Europa Clipper: NASA reports Jupiter gives the spacecraft a gravity boost on its way to Europa.</div>
@@ -11337,13 +11337,33 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
         document.getElementById("timeline").textContent = "The timeline is unavailable right now.";
       });
   }
+  var evFilter = { type: "", status: "" };
+  var EV_TYPES = [["", "All"], ["rocket_launch", "Launches"], ["geomagnetic_storm", "Space weather"], ["celestial_event", "Celestial"]];
+  var EV_STATUSES = [["", "Any status"], ["scheduled", "Scheduled"], ["completed", "Completed"], ["unconfirmed", "Unconfirmed"]];
+  function drawEventFilters() {
+    var box = document.getElementById("evfilters");
+    box.textContent = "";
+    [[EV_TYPES, "type"], [EV_STATUSES, "status"]].forEach(function (pair) {
+      var row = document.createElement("div");
+      row.style.cssText = "margin:3px 0";
+      pair[0].forEach(function (opt) {
+        var b = document.createElement("button");
+        b.type = "button";
+        var on = evFilter[pair[1]] === opt[0];
+        b.textContent = opt[1];
+        b.style.cssText = "margin:2px;padding:3px 7px;border-radius:6px;font:inherit;font-size:11px;cursor:pointer;border:1px solid #5A6270;background:" + (on ? "#1F5FBF;color:#fff" : "#fff;color:#111418");
+        b.addEventListener("click", function () { evFilter[pair[1]] = opt[0]; drawEventFilters(); loadEventList(); });
+        row.appendChild(b);
+      });
+      box.appendChild(row);
+    });
+  }
   function loadEventList() {
-    Promise.all([
-      fetch("/api/space-now/events?type=rocket_launch&limit=6", { cache: "no-store" }).then(function (r) { return r.json(); }),
-      fetch("/api/space-now/events?type=geomagnetic_storm&limit=2", { cache: "no-store" }).then(function (r) { return r.json(); })
-    ])
-      .then(function (parts) {
-        var d = { events: (parts[0].events || []).concat(parts[1].events || []) };
+    drawEventFilters();
+    var q = "limit=8" + (evFilter.type ? "&type=" + evFilter.type : "") + (evFilter.status ? "&status=" + evFilter.status : "");
+    fetch("/api/space-now/events?" + q, { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
         var box = document.getElementById("evlist");
         box.textContent = "";
         (d.events || []).forEach(function (ev) {
