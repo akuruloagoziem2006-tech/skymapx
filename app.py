@@ -11122,6 +11122,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       addRow("Orbit period", ((ud.period || 0) / 60).toFixed(1) + " min");
       if (ud.norad) addRow("NORAD", String(ud.norad));
       addRow("Group", ud.group || "-");
+      addRow("Orbit", "Calculated from the TLE orbit model, not a measured track.");
     } else if (ud.kind === "launch") {
       var ev = ud.event;
       addRow("Status", ev.status.replace("_", " "));
