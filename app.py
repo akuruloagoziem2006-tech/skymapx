@@ -10954,7 +10954,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       if (pv && pv.position) pts.push(eciVec(pv.position));
     }
     var g = new THREE.BufferGeometry().setFromPoints(pts);
-    return new THREE.LineLoop(g, new THREE.LineBasicMaterial({ color: colour, transparent: true, opacity: opacity }));
+    return new THREE.LineLoop(g, new THREE.LineBasicMaterial({ color: colour, transparent: true, opacity: opacity, depthTest: false }));
   }
   function clearOrbits() {
     while (orbitGroup.children.length) orbitGroup.remove(orbitGroup.children[0]);
