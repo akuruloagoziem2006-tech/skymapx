@@ -3033,7 +3033,10 @@ GLOBE_TEMPLATES = {"globe.html": """{% extends "base.html" %}
       earthGroup.rotation.y = gmst * DEG;
       sunLight.position.copy(sc(data.sun, 10));
       sats.forEach(function (s) {
-        var r0 = sc(satPosition(s.data, simElapsed), 1 / R).length();
+        var p0 = satPosition(s.data, simElapsed);
+        if (!p0) { s.group.visible = false; return; }
+        s.group.visible = true;
+        var r0 = sc(p0, 1 / R).length();
         var g0 = groundPosition(s.data, simElapsed);
         var g1 = groundPosition(s.data, simElapsed + 2);
         s.group.position.copy(llToVec(g0[0], g0[1], r0));
