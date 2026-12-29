@@ -3031,7 +3031,7 @@ GLOBE_TEMPLATES = {"globe.html": """{% extends "base.html" %}
   if (window.ResizeObserver) { new ResizeObserver(function () { resize(); }).observe(wrap); }
   var last = performance.now();
   function frame(now) {
-    var dt = (now - last) / 1000;
+    var dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     if (data) {
       simElapsed += dt * speed;
