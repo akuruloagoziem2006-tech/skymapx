@@ -3044,13 +3044,10 @@ GLOBE_TEMPLATES = {"globe.html": """{% extends "base.html" %}
         var g1 = groundPosition(s.data, simElapsed + 2);
         s.group.position.copy(llToVec(g0[0], g0[1], r0));
         s.group.lookAt(earthGroup.localToWorld(llToVec(g1[0], g1[1], r0)));
-        if (s.styledFor !== selectedName) {
-          s.styledFor = selectedName;
-          s.group.scale.setScalar(s.data.name === selectedName ? 1.6 : 1);
-          var isSel = s.data.name === selectedName, isIssOrbit = /ISS/i.test(s.data.name);
-          s.line.material.opacity = isSel ? 0.95 : 0.55;
-          s.line.material.color.set(isSel ? 0xE8C27A : (isIssOrbit ? 0xC9553A : 0x5C7DA6));
-        }
+        s.group.scale.setScalar(s.data.name === selectedName ? 1.6 : 1);
+        var isSel = s.data.name === selectedName, isIssOrbit = /ISS/i.test(s.data.name);
+        s.line.material.opacity = isSel ? 0.95 : 0.55;
+        s.line.material.color.set(isSel ? 0xE8C27A : (isIssOrbit ? 0xC9553A : 0x5C7DA6));
       });
       if (!dragging && !selectedName && Date.now() - lastTouch > 10000) camAz += 0.035 * dt;
       updateGroundTrack();
