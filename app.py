@@ -10919,7 +10919,10 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
     list.forEach(function (s) {
       var sp = old[s.name];
       if (sp) {
-        sp.userData.rec = satellite.twoline2satrec(s.tle1, s.tle2);
+        if (sp.userData.tle1 !== s.tle1 || sp.userData.tle2 !== s.tle2) {
+          sp.userData.rec = satellite.twoline2satrec(s.tle1, s.tle2);
+          sp.userData.tle1 = s.tle1; sp.userData.tle2 = s.tle2;
+        }
         sp.userData.period = s.period_s; sp.userData.norad = s.norad; sp.userData.group = s.group || "";
         delete old[s.name];
       } else {
