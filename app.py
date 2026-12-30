@@ -8687,7 +8687,7 @@ TRACKER_TEMPLATES = {"tracker.html": r"""{% extends "base.html" %}
   var dpr = window.devicePixelRatio || 1;
   var M = { l: 36, r: 14, t: 22, b: 30 };
   var PAPER = '#E9E6DC', INK = '#0a0a0a';
-  var OCEAN_A = '#1d4670', OCEAN_B = '#0f2a47', LAND = '#5a7a45';
+  var OCEAN_A = '#0c2a4d', OCEAN_B = '#061a31', LAND = '#4e6e47';
   var COUNTRIES = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson';
   var land = [];
   var mapView = { z: 1, x: 0, y: 0 };
@@ -8700,7 +8700,8 @@ TRACKER_TEMPLATES = {"tracker.html": r"""{% extends "base.html" %}
   }
   function box() {
     var W = canvas.clientWidth, H = canvas.clientHeight || Math.round(W / 2);
-    return { W: W, H: H, x0: M.l, y0: M.t, w: W - M.l - M.r, h: H - M.t - M.b };
+    var m = W < 560 ? { l: 26, r: 6, t: 14, b: 22 } : M;
+    return { W: W, H: H, x0: m.l, y0: m.t, w: W - m.l - m.r, h: H - m.t - m.b };
   }
   function xy(lat, lon, B) {
     var x = B.x0 + (lon + 180) / 360 * B.w;
