@@ -5024,9 +5024,12 @@ def signup():
                      generate_password_hash(normalize_code(recovery_code))),
                 )
                 db.commit()
-            except IntegrityError:
+            except Exception as e:
                 db.rollback()
-                error = "That username is taken."
+                if "23505" in str(e) or "unique" in str(e).lower():
+                    error = "That username is taken."
+                else:
+                    raise
             else:
                 session["username"] = username
                 return render_template("recovery_code.html", code=recovery_code,
