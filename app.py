@@ -1989,7 +1989,6 @@ if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js"); 
 <p class="meta">Tap a pin to see its next passes. Times are UTC.</p>
 <div class="map-legend" aria-label="Map key">
   <span><span class="sw pin" aria-hidden="true"></span>Observatory or dark-sky spot</span>
-  <span><span class="sw sat" aria-hidden="true"></span>Satellite, moving along its ground track</span>
 </div>
 <div class="map-full"><div id="map"></div></div>
 {% endblock %}
