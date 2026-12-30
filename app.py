@@ -12152,11 +12152,13 @@ HEALTH_CHECKS = [
     ("Page index", "/api/pages", "pages"),
 ]
 
-def run_health_checks():
+def run_health_checks(only=None):
     import time as _t
     results = []
     client = app.test_client()
-    for name, path, key in HEALTH_CHECKS:
+    for idx, (name, path, key) in enumerate(HEALTH_CHECKS):
+        if only is not None and idx not in only:
+            continue
         t0 = _t.time()
         row = {"name": name, "path": path, "status": None, "ms": None, "ok": False, "detail": ""}
         try:
@@ -12186,12 +12188,16 @@ def run_health_checks():
 def admin_health():
     if not _is_admin():
         abort(404)
-    stored = cache_get("admin-health-v1", 10**9)
-    if stored:
-        return Response(stored, mimetype="text/html")
-    page = render_template("health.html", rows=run_health_checks(), title="Health", section="")
-    cache_put("admin-health-v1", page)
-    return page
+    rows = []
+    for idx, (name, path, key) in enumerate(HEALTH_CHECKS):
+        raw = cache_get(f"admin-health-part-{idx}", 10**9)
+        if raw:
+            row = json.loads(raw)
+        else:
+            row = {"name": name, "path": path, "status": None, "ms": None, "ok": False,
+                   "detail": "not checked yet", "at": None}
+        rows.append(row)
+    return render_template("health.html", rows=rows, title="Health", section="")
 
 HEALTH_TEMPLATES = {"health.html": """{% extends "base.html" %}
 {% block content %}
@@ -12259,10 +12265,13 @@ def cron_precompute():
     started = time.time()
     _PRE["on"] = True
     try:
-        if step == "health":
-            page = render_template("health.html", rows=run_health_checks(), title="Health", section="")
-            cache_put("admin-health-v1", page)
-            return jsonify({"step": step, "result": "stored", "seconds": round(time.time() - started, 1)})
+        if step.startswith("health:"):
+            idx = int(step.split(":", 1)[1])
+            row = run_health_checks(only=[idx])[0]
+            row["at"] = datetime.now(timezone.utc).isoformat(timespec="minutes")
+            cache_put(f"admin-health-part-{idx}", json.dumps(row))
+            return jsonify({"step": step, "result": row["status"], "ok": row["ok"],
+                            "seconds": round(time.time() - started, 1)})
         if step == "planetcalc":
             from space_now.event_store import record_attempt
             db = connect()
