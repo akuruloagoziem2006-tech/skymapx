@@ -11,7 +11,7 @@ import requests
 from pywebpush import WebPushException, webpush
 
 SITE = "https://skymapx.onrender.com"
-CLAIMS = {"sub": "mailto:vemmsunj@gmail.com"}
+CLAIMS = {"sub": "mailto:skymapx397@gmail.com"}
 MIN_KP = 5.0
 MIN_PEAK = 40.0
 PASS_WINDOW = dt.timedelta(minutes=60)

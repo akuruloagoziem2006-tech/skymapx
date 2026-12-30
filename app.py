@@ -9580,7 +9580,7 @@ ABOUT_TEMPLATES = {"about.html": """{% extends "base.html" %}
 <h2>Privacy</h2>
 <p>Near me and the star compass use your location only on your device. Sky view's Use my location sends your coordinates to our server to calculate the sky above you, and they aren't stored. We store your account, your sightings, your likes and follows, and your log entries. See the <a href="/privacy">privacy page</a>.</p>
 <h2>Contact</h2>
-<p>Email <a href="mailto:vemmsunj@gmail.com">vemmsunj@gmail.com</a>.</p>
+<p>Email <a href="mailto:skymapx397@gmail.com">skymapx397@gmail.com</a>.</p>
 <h2>Data sources and how they're calculated</h2>
 <div class="table-wrap"><table class="data">
 <thead><tr><th>Data</th><th>Source</th><th>Updated</th><th>Method and limits</th></tr></thead>
@@ -9619,11 +9619,11 @@ PRIVACY_TEMPLATES = {"privacy.html": """{% extends "base.html" %}
 <h2>Services we use</h2>
 <p>Hosting on Render, the database on Supabase, error reports from Sentry (which may include the page address where an error happened), orbit and space-weather data from CelesTrak, NASA, and NOAA, forecasts from Open-Meteo and 7Timer!, and maps from OpenStreetMap. Photos are credited on their pages.</p>
 <h2>Removing your account</h2>
-<p>Email <a href="mailto:vemmsunj@gmail.com">vemmsunj@gmail.com</a> to ask for your account to be removed. Removing an account deletes its sightings, likes, follows, and log entries. Reports and held posts awaiting review are kept as moderation records and aren't deleted with the account.</p>
+<p>Email <a href="mailto:skymapx397@gmail.com">skymapx397@gmail.com</a> to ask for your account to be removed. Removing an account deletes its sightings, likes, follows, and log entries. Reports and held posts awaiting review are kept as moderation records and aren't deleted with the account.</p>
 <h2>Advertising and data sales</h2>
 <p>SkyMap X has no advertising, and it does not sell personal data.</p>
 <h2>Contact</h2>
-<p>Questions about this page or the site: <a href="mailto:vemmsunj@gmail.com">vemmsunj@gmail.com</a>.</p>
+<p>Questions about this page or the site: <a href="mailto:skymapx397@gmail.com">skymapx397@gmail.com</a>.</p>
 {% endblock %}
 """}
 app.jinja_env.loader.mapping.update(PRIVACY_TEMPLATES)
