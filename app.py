@@ -1504,9 +1504,9 @@ main h2[id], details[id] { scroll-margin-top: 1rem; }
 <body>
 <header class="site">
   <div class="brandbox">
-    <a class="brand" href="/">SkyMap X</a>
-    <span class="tagline">Sky-watching map for observatories, satellite passes, and sightings</span>
-    <span class="steps">Pick a place → check tonight's passes → log what you saw</span>
+    <a class="brand" href="/" style="color:#FFFFFF">SkyMap X</a>
+    <span class="tagline" style="color:#FFFFFF">Sky-watching map for observatories, satellite passes, and sightings</span>
+    <span class="steps" style="color:#FFFFFF">Pick a place → check tonight's passes → log what you saw</span>
   </div>
   <nav class="topnav" aria-label="Main navigation">
     <a href="/" {% if section == 'home' %}aria-current="page"{% endif %}>Home</a>
