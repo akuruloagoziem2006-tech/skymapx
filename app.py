@@ -12186,9 +12186,9 @@ def run_health_checks():
 def admin_health():
     if not _is_admin():
         abort(404)
-    cached = cache_get("admin-health-v1", 300)
-    if cached:
-        return Response(cached, mimetype="text/html")
+    stored = cache_get("admin-health-v1", 10**9)
+    if stored:
+        return Response(stored, mimetype="text/html")
     page = render_template("health.html", rows=run_health_checks(), title="Health", section="")
     cache_put("admin-health-v1", page)
     return page
@@ -12259,6 +12259,10 @@ def cron_precompute():
     started = time.time()
     _PRE["on"] = True
     try:
+        if step == "health":
+            page = render_template("health.html", rows=run_health_checks(), title="Health", section="")
+            cache_put("admin-health-v1", page)
+            return jsonify({"step": step, "result": "stored", "seconds": round(time.time() - started, 1)})
         if step == "planetcalc":
             from space_now.event_store import record_attempt
             db = connect()
