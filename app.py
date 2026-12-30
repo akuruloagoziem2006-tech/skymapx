@@ -12257,6 +12257,8 @@ def cron_precompute():
         if step == "globe":
             snap = _globe_snapshot_raw()
             cache_put("globe-snap-v1", json.dumps(snap))
+            from space_now.event_store import record_attempt
+            record_attempt(connect(), "globe_snapshot", ok=True, source_updated_at=snap.get("fetched_at"))
             result = len(snap["satellites"])
         elif step == "tracker":
             result = {}
@@ -12341,6 +12343,9 @@ def cron_precompute():
         else:
             return jsonify({"error": "unknown step"}), 400
     except Exception as e:
+        if step == "globe":
+            from space_now.event_store import record_attempt
+            record_attempt(connect(), "globe_snapshot", ok=False, error=e.__class__.__name__)
         return jsonify({"step": step, "error": e.__class__.__name__,
                         "seconds": round(time.time() - started, 1)}), 500
     finally:
