@@ -11277,7 +11277,7 @@ html,body{margin:0;height:100%;background:#03050a;color:#d9e2ef;font:13px/1.4 sy
       var la = ev.location_lat * Math.PI / 180, lo = ev.location_lon * Math.PI / 180;
       var padDir = new THREE.Vector3(Math.cos(la) * Math.cos(lo), Math.sin(la), -Math.cos(la) * Math.sin(lo));
       var rk = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10),
-        new THREE.MeshBasicMaterial({ color: 0xFFE600 }));
+        new THREE.MeshBasicMaterial({ color: 0xFFE600, depthTest: false, transparent: true }));
       rk.userData = { kind: "rocket", name: ev.title, event: ev, launchSec: launchSec,
         padDir: padDir, orbitPos: padDir.clone().multiplyScalar(1 + 400 / 6371) };
       rk.position.copy(padDir.clone().multiplyScalar(1.06));
