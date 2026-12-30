@@ -12186,7 +12186,12 @@ def run_health_checks():
 def admin_health():
     if not _is_admin():
         abort(404)
-    return render_template("health.html", rows=run_health_checks(), title="Health", section="")
+    cached = cache_get("admin-health-v1", 300)
+    if cached:
+        return Response(cached, mimetype="text/html")
+    page = render_template("health.html", rows=run_health_checks(), title="Health", section="")
+    cache_put("admin-health-v1", page)
+    return page
 
 HEALTH_TEMPLATES = {"health.html": """{% extends "base.html" %}
 {% block content %}
