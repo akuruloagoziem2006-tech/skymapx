@@ -12249,6 +12249,19 @@ def cron_precompute():
     started = time.time()
     _PRE["on"] = True
     try:
+        if step == "planetcalc":
+            from space_now.event_store import record_attempt
+            db = connect()
+            places = [dict(r) for r in db.execute("SELECT id, latitude, longitude FROM listings ORDER BY id").fetchall()]
+            db.close()
+            now_utc = datetime.now(timezone.utc)
+            done = 0
+            for pl in places:
+                planet_rows(pl, now_utc)
+                done += 1
+            record_attempt(connect(), "planet_calculation", ok=True,
+                           source_updated_at=now_utc.isoformat(timespec="minutes"))
+            return jsonify({"step": step, "result": done, "seconds": round(time.time() - started, 1)})
         if step == "ids":
             db = connect()
             ids = [r["id"] for r in db.execute("SELECT id FROM listings ORDER BY id").fetchall()]
