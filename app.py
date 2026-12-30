@@ -1259,6 +1259,7 @@ header.site { width: 100%; }
     letter-spacing: .01em;
   }
   header.site .tagline, header.site .steps { font-size: .9rem; color: #FFFFFF; opacity: 1; }
+header.site .tagline, header.site .steps { color: #FFFFFF !important; opacity: 1; }
   header.site nav.topnav a {
     position: relative;
     padding: .35rem 0;
