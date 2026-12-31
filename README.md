@@ -92,10 +92,10 @@ SkyMap X began as VEMMSUNJ, a sky-watching map for observatories, satellite pass
 - Usernames starting with VEMMSUNJ are reserved for the app's own accounts.
 
 **Automated posts**
-- **VEMMSUNJ_BOT** posts once a day for each place that has passes in the next 24 hours, with a schematic chart. It skips places where the sun is still up. Every bot post is labelled "Automated."
+- **Skymap X** posts once a day for each place that has passes in the next 24 hours, with a schematic chart. It skips places where the sun is still up. Every bot post is labelled "Automated."
 - The bot posts NASA's Earth image of the day from the EPIC camera, with credit to NASA, and NASA's Image of the Day and Astronomy Picture of the Day.
 - Astronomy Picture of the Day entries are taken from NASA's APOD feed. Each card shows the photographer's credit where NASA gives one, and links to NASA's page for rights.
-- Three example sightings by the VEMMSUNJ account are labelled "Example."
+- Three example sightings by the Skymap X account are labelled "Example."
 
 **Layout and appearance**
 - One dark theme, with a row of planets under the header.
