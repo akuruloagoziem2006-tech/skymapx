@@ -9968,6 +9968,21 @@ HOME_NEW_TEMPLATES = {"home.html": """{% extends "base.html" %}
 })();
 </script>
 
+<section class="home-wide" aria-labelledby="explore-title" style="margin:1rem 0">
+  <h2 id="explore-title">Explore SkyMap X</h2>
+  <ul style="margin:.4rem 0 .6rem 1.1rem;padding:0;line-height:1.6">
+    <li><a href="/space">Space now</a>: what is happening in space, with launches, space weather, a timeline and an interactive scene.</li>
+    <li><a href="/listings">Places</a> and <a href="/map">Map</a>: observatories and dark-sky spots, with their passes.</li>
+    <li><a href="/posts">Sightings</a>: what people have logged, with automated pass predictions.</li>
+    <li><a href="/tracker">Satellite tracker</a>: satellites above your place, with a world map of positions.</li>
+    <li><a href="/globe">Globe</a>: satellites in orbit around the Earth, in 3D.</li>
+    <li><a href="/aurora">Aurora</a> and <a href="/space-weather">Space weather</a>: geomagnetic activity and aurora visibility.</li>
+    <li><a href="/planets">Planets</a> and <a href="/planets/orbits">Planetary orbits</a>: where the planets are, and their moons.</li>
+    <li><a href="/calendar">Astronomy calendar</a>: moon phases, meteor showers, eclipses and solstices.</li>
+    <li><a href="/notify">Notify me</a>: alerts for aurora and bright passes.</li>
+  </ul>
+</section>
+
 {% if sky %}
 <div class="home-grid">
 <section class="sky-tonight home-wide" aria-labelledby="sky-title">
